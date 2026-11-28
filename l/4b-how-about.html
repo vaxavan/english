@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12241c">
+<title>Домашка 4b — How about…?</title>
+<style>
+:root{--ink:#12241c;--paper:#f2efe6;--chalk:#e8e3d5;--moss:#2f6b46;--clay:#b4573a;
+  --dim:#7b8a80;--line:rgba(18,36,28,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,serif;
+  display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.brand{font:13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.spacer{flex:1}
+.chip{font:13px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;background:#fff;color:var(--dim)}
+.rail{display:flex;gap:4px;padding:12px 18px 0}
+.rail i{flex:1;height:3px;background:var(--chalk);border-radius:2px}
+.rail i.done{background:var(--moss)} .rail i.now{background:var(--ink)}
+.stage{font:12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);padding:11px 18px 0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:10px 18px 28px;max-width:660px;width:100%;margin:0 auto}
+.eyebrow{font:12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px}
+h1{font-size:clamp(28px,7.5vw,40px);font-weight:400;margin:0 0 10px;line-height:1.15}
+.en{font-size:clamp(22px,5.6vw,30px);line-height:1.35;margin:0 0 10px}
+.tr{font:15px/1.4 system-ui,sans-serif;color:var(--moss);margin:0 0 6px}
+.ru{font:16px/1.45 system-ui,sans-serif;color:var(--ink);margin:0 0 18px}
+.sub{color:var(--dim);font:15px/1.45 system-ui,sans-serif;margin:0 0 18px}
+.speak{display:inline-flex;gap:8px;margin:0 0 20px;border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;background:#fff;font:14px/1 system-ui,sans-serif;color:var(--dim)}
+.next{margin-top:22px;width:100%;padding:16px;border-radius:12px;background:var(--ink);
+  color:var(--paper);font:16px/1 system-ui,sans-serif}
+.ghostbtn{margin-top:12px;width:100%;padding:12px;color:var(--dim);font:14px/1.35 system-ui,sans-serif}
+.line{min-height:64px;border-bottom:2px solid var(--ink);padding:4px 2px 12px;margin-bottom:18px;
+  font-size:clamp(19px,4.8vw,25px);line-height:1.5}
+.line.bad{border-color:var(--clay);animation:nudge .3s}
+@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ghost{color:var(--chalk)}
+.sent{font-size:clamp(21px,5.4vw,29px);line-height:1.7;margin:0 0 14px}
+.wd{}
+.box{background:var(--chalk);border:1px solid var(--line);border-radius:7px;
+  padding:1px 13px;font-size:inherit;color:var(--dim);vertical-align:baseline}
+.box:active{transform:scale(.95)}
+.ctl{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.ctl .speak{margin:0}
+.speak.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.spd{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;
+  font:13px/1 system-ui,sans-serif;color:var(--dim)}
+.spd.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chipw{padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  font-size:18px;font-family:Georgia,serif}
+.chipw.used{opacity:.25;pointer-events:none}
+.chipw.shake{animation:nudge .3s;border-color:var(--clay);color:var(--clay)}
+.blank{border-bottom:2px solid var(--moss);padding:0 14px;color:var(--moss)}
+.cat{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;cursor:pointer}
+.cat svg{flex:none}
+.bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font:15px/1.4 system-ui,sans-serif;flex:1;margin-top:8px}
+.bubble::before{content:'';position:absolute;left:-7px;top:16px;width:12px;height:12px;background:#fff;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.blocks{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.blocks li{display:flex;justify-content:space-between;gap:12px;padding:13px 10px;margin:0 -10px;
+  border-bottom:1px solid var(--line);cursor:pointer}
+.blocks li.ok{color:var(--moss)}
+.blocks li b{font-weight:400}
+.blocks li span{font:13px/1 system-ui,sans-serif;color:var(--dim)}
+.pic{display:block;width:100%;max-height:18vh;object-fit:cover;border-radius:10px;margin:0 0 12px}
+.mic{width:100%;padding:16px;border-radius:12px;background:var(--moss);color:#fff;font:16px/1 system-ui,sans-serif;margin-top:22px}
+.mic.on{background:var(--clay)}
+.heard{font-size:clamp(20px,5vw,27px);line-height:1.5;margin:0 0 10px}
+.heard .ok{color:var(--moss)} .heard .miss{color:var(--clay);text-decoration:underline}
+.mk{align-items:center}
+.mk-pic{width:118px;flex:none}.mk-pic svg{width:100%;height:auto;display:block}
+.mk-name{display:block;font:600 12px/1.2 system-ui,sans-serif;color:var(--dim);letter-spacing:.04em;margin-bottom:2px}
+.cat.mk .bubble{margin-top:0}
+.chip.mkbtn{padding:2px 6px}.chip.mkbtn svg{width:30px;height:28px;display:block}
+.chip.mkbtn.off{opacity:.4}
+.mk-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.42);animation:mk-blink 5.5s infinite}
+@keyframes mk-blink{0%,93%,100%{transform:scaleY(.42)}96%{transform:scaleY(1.05)}}
+.mk-lid-up{transform:scaleY(.22);animation:mk-blink-up 6s infinite}
+@keyframes mk-blink-up{0%,93%,100%{transform:scaleY(.22)}96%{transform:scaleY(1.05)}}
+.mk-roll{animation:mk-roll 2.4s ease-in-out infinite}
+@keyframes mk-roll{0%,100%{transform:translate(-1.6px,.4px)}50%{transform:translate(1.6px,-.6px)}}
+.mk-z{animation:mk-z 2.6s ease-in-out infinite}.mk-z2{animation-delay:.6s}
+@keyframes mk-z{0%,100%{opacity:.2;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+.mk-bag .mk-tail{transform-origin:0% 100%}
+.mk-tail{transform-box:fill-box;transform-origin:0% 50%;animation:mk-tail 3.4s ease-in-out infinite}
+@keyframes mk-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.mk-ear-r{transform-box:fill-box;transform-origin:30% 100%;animation:mk-ear 8s infinite}
+@keyframes mk-ear{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-9deg)}96%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.hw{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:10px}
+.hw li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.hw li.ok{border-color:var(--moss);background:#f4f9f5}
+.hw b{font-weight:400;font-size:19px;display:block;line-height:1.3}
+.hw small{display:block;color:var(--dim);font:13.5px/1.4 system-ui,sans-serif;margin-top:2px}
+.tick{width:30px;height:30px;border:2px solid var(--line);border-radius:8px;background:#fff;color:#fff;font:700 18px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.hw li.ok .tick{background:var(--moss);border-color:var(--moss)}
+.go{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font:14px/1 system-ui,sans-serif;text-decoration:none}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.dlg{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+.ln{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;transition:background .2s,border-color .2s}
+.ln.now{border-color:var(--ink);background:#fffbea}
+.who{font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 0 0}
+.Tony .who{color:#2c4f86}.David .who{color:#94561e}
+.en2{display:block;font-size:19px;line-height:1.4}
+.how{display:block;font:italic 13.5px/1.35 system-ui,sans-serif;color:var(--dim);margin-top:3px}
+.ru2{display:block;font:14px/1.4 system-ui,sans-serif;color:var(--moss);margin-top:3px}
+.st{font-weight:700}
+.up,.down{font:700 15px/1 system-ui,sans-serif;padding:0 2px}
+.up{color:#2f6b46}.down{color:#b4573a}
+.next.alt{background:var(--moss);margin-top:10px}
+.tipc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.tipc>b{display:block;font:600 15px/1.35 system-ui,sans-serif;margin-bottom:4px}
+.tipc small{display:block;color:var(--dim);font:14px/1.45 system-ui,sans-serif;margin-bottom:6px}
+.exl{display:block;width:100%;text-align:left;padding:8px 0;font-size:18px;border-top:1px dashed var(--line)}
+.ph{width:100%;border-collapse:collapse;table-layout:fixed}
+.ph td{vertical-align:top;padding:7px 4px;border-top:1px solid var(--line);font-size:16px}
+.ph small{margin:2px 0 0}
+.say1{cursor:pointer;border-bottom:1px dotted var(--dim)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:left}
+.role b{display:block;font-size:22px;font-weight:400}
+.role small{display:block;color:var(--dim);font:13px/1.35 system-ui,sans-serif;margin-top:4px}
+.role.Tony{border-color:#c9d6ec}.role.David{border-color:#efd9bd}
+.rrail{display:flex;gap:3px;margin:4px 0 14px}
+.rrail i{flex:1;height:3px;background:var(--chalk);border-radius:2px}
+.rrail i.done{background:var(--moss)}.rrail i.now{background:var(--ink)}
+.past{font:14.5px/1.4 system-ui,sans-serif;color:var(--dim);margin:0 0 6px}
+.cur{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 0}
+.cur.mine{border:2px solid var(--moss);background:#f6fbf7}
+.cur .big{font-size:clamp(22px,6vw,28px);line-height:1.4;margin:6px 0 6px}
+.chip,.brand{white-space:nowrap}
+@media (max-width:360px){.brand{font-size:11px;letter-spacing:.08em}header{padding:12px 14px}}
+main{justify-content:flex-start}
+</style>
+</head>
+<body>
+<header><button class="chip" id="home" style="visibility:hidden">← Домашка</button><span class="brand" style="margin-left:8px">Spotlight 6 · 4b</span><span class="spacer"></span>
+  <button class="chip mkbtn" id="catBtn" title="Машка: показать или спрятать"></button></header>
+<main id="scene"></main>
+<script>/* нет встроенной озвучки (так бывает во встроенном браузере Telegram/WhatsApp на Android):
+   урок всё равно работает, только без голоса, и подсказываем открыть в обычном браузере */
+(function(){ var no=!window.speechSynthesis||!window.SpeechSynthesisUtterance; if(!no) return;
+  try{ var stub={getVoices:function(){return []},speak:function(){},cancel:function(){},pause:function(){},resume:function(){},addEventListener:function(){},removeEventListener:function(){},speaking:false,pending:false,paused:false};
+       Object.defineProperty(window,'speechSynthesis',{value:stub,configurable:true,writable:true});
+       Object.defineProperty(window,'SpeechSynthesisUtterance',{value:function(t){this.text=t;},configurable:true,writable:true}); }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){ var d=document.createElement('div');
+    d.style.cssText='position:relative;margin:8px;background:#12241c;color:#f2efe6;font:14px/1.35 system-ui,sans-serif;padding:10px 38px 10px 12px;border-radius:12px';
+    d.innerHTML='🔇 В этом браузере нет озвучки слов. Открой ссылку в Chrome или Safari — там слова будут звучать.<button aria-label="Закрыть" style="position:absolute;right:6px;top:6px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer">✕</button>';
+    d.querySelector('button').onclick=function(){d.remove()}; document.body.insertBefore(d,document.body.firstChild); });
+})();</script>
+<script>
+/* ═══ МАШКА ═══ рыже-белая кошка из «Над чертой»: моргает, машет хвостом, мурлычет */
+const Sound={ac:null,out:null,ensure(){try{if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  this.ac=new AC();const comp=this.ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=6;
+  this.out=this.ac.createGain();this.out.gain.value=1;this.out.connect(comp);comp.connect(this.ac.destination);}
+  if(this.ac.state==="suspended")this.ac.resume();return this.ac;}catch(e){return null;}}};
+let mkN = 0;
+/* moods: calm, grumpy, roll (eye-roll), happy, sleepy */
+function mashkaEyes(id, mood) {
+  const G = "#E0853F";
+  if (mood === "happy") return `<path d="M28.5 54 q6.5 -6.5 13 0 M58.5 54 q6.5 -6.5 13 0" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (mood === "sleepy") return `<path d="M28.5 52 q6.5 4 13 0 M58.5 52 q6.5 4 13 0" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/><text x="84" y="22" font-size="11" font-family="Comfortaa, sans-serif" fill="#8C9AA8" class="mk-z">z</text><text x="91" y="13" font-size="8" font-family="Comfortaa, sans-serif" fill="#8C9AA8" class="mk-z mk-z2">z</text>`;
+  const roll = mood === "roll", grumpy = mood === "grumpy";
+  const pupY = roll ? 49.2 : 54, pupR = roll ? "mk-roll" : "";
+  const lid = (cx, rot, cls) => `<g transform="rotate(${rot} ${cx} 46)"><rect class="${cls}" x="${cx - 9.5}" y="45.5" width="19" height="14" fill="${G}"/></g>`;
+  const lidCls = roll ? "mk-lid mk-lid-up" : "mk-lid";
+  const rot = grumpy ? 13 : 0;
+  let brows = "";
+  if (grumpy) brows = `<path d="M28.5 46.6 L42.5 50.2 M71.5 46.6 L57.5 50.2" stroke="#8C5A33" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  else if (roll) brows = `<path d="M29 43.5 q6 -3 12 0 M59 43.5 q6 -3 12 0" stroke="#8C5A33" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  return `<clipPath id="mkL${id}"><ellipse cx="35" cy="52" rx="6.6" ry="5.8"/></clipPath><clipPath id="mkR${id}"><ellipse cx="65" cy="52" rx="6.6" ry="5.8"/></clipPath>
+  <ellipse cx="35" cy="52" rx="6.6" ry="5.8" fill="#C9CF8C"/><ellipse cx="65" cy="52" rx="6.6" ry="5.8" fill="#C9CF8C"/>
+  <g class="${pupR}"><ellipse cx="36" cy="${pupY}" rx="2.3" ry="3.4" fill="#2A2A1F"/><ellipse cx="64" cy="${pupY}" rx="2.3" ry="3.4" fill="#2A2A1F"/>
+  <circle cx="37.4" cy="${pupY - 1.4}" r="1" fill="#FFF"/><circle cx="65.4" cy="${pupY - 1.4}" r="1" fill="#FFF"/></g>
+  <g clip-path="url(#mkL${id})">${lid(35, rot, lidCls)}</g><g clip-path="url(#mkR${id})">${lid(65, -rot, lidCls)}</g>${brows}`;
+}
+function mashkaHead(id, line, mood) {
+  mood = mood || "calm";
+  const ol = line ? 'stroke="#B9652B" stroke-width="1.5"' : '';
+  const mouth = mood === "happy" ? `<path d="M50 65.3 q-1 4 -5.5 3.6 M50 65.3 q1 4 5.5 3.6" stroke="#A07468" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+    : mood === "grumpy" ? `<path d="M46.4 69 q3.6 -2.6 7.2 0" stroke="#A07468" stroke-width="1.2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M50 65.3 q0 3 -3.6 3.3 M50 65.3 q0 3 3.6 3.3" stroke="#A07468" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  return `<g class="mk-ear-l"><path d="M19 47 L9 15 L41 30 Z" fill="#E0853F" ${ol} stroke-linejoin="round"/><path d="M22 41 L15 22 L35 31 Z" fill="#F3C2AA"/><path d="M15 24 l4 3 M17 29 l4 2" stroke="#FBF7F1" stroke-width="1" stroke-linecap="round"/></g>
+  <g class="mk-ear-r"><path d="M81 47 L91 15 L59 30 Z" fill="#E0853F" ${ol} stroke-linejoin="round"/><path d="M78 41 L85 22 L65 31 Z" fill="#F3C2AA"/><path d="M85 24 l-4 3 M83 29 l-4 2" stroke="#FBF7F1" stroke-width="1" stroke-linecap="round"/></g>
+  <ellipse cx="50" cy="57" rx="38" ry="28.5" fill="#FBF7F1"/>
+  <path d="M12.6 62 C11.5 42 26 28.6 46.5 28.4 C46.4 34 46.6 39 47 43 C44 47 42.5 52 41 57 C38 61 31 64 24 66 C18 66.5 14 65 12.6 62 Z" fill="#E0853F"/>
+  <path d="M87.6 60 C88.6 41 74 28.6 53.5 28.4 C53.6 34 53.4 39 53 43 C56 47 57.5 51 59 55.5 C62 58.5 69 60.5 76 61.5 C81.5 62 85.5 61.5 87.6 60 Z" fill="#E0853F"/>
+  ${line ? '<ellipse cx="50" cy="57" rx="38" ry="28.5" fill="none" stroke="#B9652B" stroke-width="1.5"/>' : ""}
+  <path d="M31 35 q4 3 8 1 M61 36 q4 2 8 -1" stroke="#C96F32" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${mashkaEyes(id, mood)}
+  <path d="M47 62 L53 62 L50 65.3 Z" fill="#EBB0AE" stroke="#CF9290" stroke-width=".8" stroke-linejoin="round"/>
+  ${mouth}
+  <g stroke="#C9BFB0" stroke-width=".9" stroke-linecap="round" opacity=".95"><path d="M40 65 L11 60 M40 67.5 L11 70 M41 69.5 L15 77 M60 65 L89 60 M60 67.5 L89 70 M59 69.5 L85 77"/></g>`;
+}
+function mashkaSVG(kind, mood) {
+  const id = ++mkN;
+  if (kind === "head") return `<svg class="mashka mk-head" viewBox="8 6 86 82" aria-hidden="true">${mashkaHead(id, true, mood)}</svg>`;
+  if (kind === "bag") return `<svg class="mashka mk-bag" viewBox="0 0 170 120" aria-hidden="true">
+    <g class="mk-tail"><path d="M128 102 C150 100 156 84 146 74" fill="none" stroke="#E0853F" stroke-width="10" stroke-linecap="round"/>
+    <path d="M146 74 c-3 -4 -8 -3 -9 1" fill="none" stroke="#F2B57F" stroke-width="7" stroke-linecap="round"/></g>
+    <path d="M30 56 L132 56 L136 118 L26 118 Z" fill="#B98A55"/>
+    <g transform="translate(31 -2) scale(.96)">${mashkaHead(id, false, mood)}</g>
+    <path d="M24 62 L134 62 L138 118 L22 118 Z" fill="#D2A66F"/>
+    <path d="M24 62 L34 70 L44 62 L54 70 L64 62 L74 70 L84 62 L94 70 L104 62 L114 70 L124 62 L134 70 L134 62 Z" fill="#E2BC88"/>
+    <path d="M40 84 H120 M44 98 H116" stroke="#BF925A" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="62" cy="64" rx="9" ry="5.5" fill="#FBF7F1" stroke="#E2D9CC"/><ellipse cx="96" cy="64" rx="9" ry="5.5" fill="#FBF7F1" stroke="#E2D9CC"/>
+    <text x="80" y="104" text-anchor="middle" font-size="10" font-family="Caveat, cursive" fill="#8A6236">шурх-шурх</text>
+  </svg>`;
+  return `<svg class="mashka mk-loaf" viewBox="0 0 170 120" aria-hidden="true">
+    <g class="mk-tail"><path d="M150 96 C170 92 168 112 140 112 C120 112 104 110 96 108" fill="none" stroke="#E0853F" stroke-width="11" stroke-linecap="round"/>
+    <path d="M152 96 c8 -1 12 4 6 9" fill="none" stroke="#F2B57F" stroke-width="7" stroke-linecap="round"/></g>
+    <clipPath id="mkBody${id}"><ellipse cx="102" cy="82" rx="58" ry="30"/></clipPath>
+    <ellipse cx="102" cy="82" rx="58" ry="30" fill="#FBF7F1"/>
+    <path clip-path="url(#mkBody${id})" d="M40 40 H170 V92 C150 80 128 74 104 74 C84 74 66 70 52 62 Z" fill="#E0853F"/>
+    <path d="M78 64 C94 62 112 66 126 74" stroke="#C96F32" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="102" cy="82" rx="58" ry="30" fill="none" stroke="#E6C3A2" stroke-width="1"/>
+    <ellipse cx="64" cy="90" rx="34" ry="22" fill="#FBF7F1"/>
+    <ellipse cx="52" cy="108" rx="12" ry="6.5" fill="#FBF7F1" stroke="#E2D9CC" stroke-width="1"/>
+    <ellipse cx="76" cy="109" rx="12" ry="6.5" fill="#FBF7F1" stroke="#E2D9CC" stroke-width="1"/>
+    <ellipse cx="47" cy="108" rx="5" ry="4" fill="#E0853F"/>
+    <g transform="translate(14 0) scale(1.02)">${mashkaHead(id, false, mood)}</g>
+    <path d="M38 81 Q65 99.5 92 81" fill="none" stroke="#E2D5C4" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+function purr() {
+  const ac = Sound.ensure(); if (!ac) return;
+  if (!Sound.brown) {
+    const len = Math.floor(ac.sampleRate * 2), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    Sound.brown = buf;
+  }
+  /* a soft, slow purr: breathy low noise pulsing about 20 times a second, out-breath and in-breath */
+  const t0 = ac.currentTime + 0.03;
+  [[0, 1.35, 1.6, 19], [1.5, 1.0, 0.9, 21.5], [2.65, 1.35, 1.5, 19]].forEach(([st, dur, vol, rate]) => {
+    const s0 = t0 + st, src = ac.createBufferSource(); src.buffer = Sound.brown; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 170; bp.Q.value = 0.8;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
+    const am = ac.createGain(); am.gain.value = 0.5; const lfo = ac.createOscillator(); lfo.type = "sine"; lfo.frequency.value = rate;
+    const lg = ac.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain);
+    const env = ac.createGain(); env.gain.setValueAtTime(0.0001, s0); env.gain.linearRampToValueAtTime(vol, s0 + 0.3); env.gain.setValueAtTime(vol, s0 + dur - 0.35); env.gain.linearRampToValueAtTime(0.0001, s0 + dur);
+    src.connect(bp); bp.connect(lp); lp.connect(am); am.connect(env); env.connect(Sound.out);
+    src.start(s0); lfo.start(s0); src.stop(s0 + dur + 0.05); lfo.stop(s0 + dur + 0.05);
+  });
+}
+const MK_TAP=["Мур. Ещё разок — и запомнишь.","Мяу. Это значит «ты молодец».","Я в пакете. Меня тут нет. Читай.",
+  "How about мурлыканье? Count me in.","*закатывает глаза* Thriller? Я сама себе thriller.","Не торопись. Пауза на «Well…» — это красиво.",
+  "Are you free tonight? Я — да. Я всегда free.","Ты справишься. Я в тебя верю. Мур.","Фрр. Хватит гладить, читай по ролям."];
+function mkTap(box){
+  purr();
+  const r=Math.random(), t=MK_TAP[Math.floor(Math.random()*MK_TAP.length)];
+  const pose=t.includes('пакете')?'bag':'loaf', mood=t.includes('закатывает')?'roll':t.startsWith('Фрр')?'grumpy':'calm';
+  box.querySelector('.mk-pic').innerHTML=mashkaSVG(pose,mood);
+  box.querySelector('.mk-say').textContent=t;
+}
+function cat(m,p){ if(!Store.catOn())return'';
+  const mood=m==='cheer'?'happy':(m||'calm');
+  return `<div class="cat mk" onclick="mkTap(this)">
+    <div class="mk-pic">${mashkaSVG('loaf',mood)}</div>
+    <div class="bubble"><b class="mk-name">Машка</b><span class="mk-say">${p}</span></div></div>`; }
+</script>
+<script>
+/* ═══ ДОМАШКА 4b ═══ Spotlight 6, стр. 38–39: слова из рамочек + диалог «читать с выражением».
+   Текст учебника — только для личной подготовки. */
+const HW=[
+  {id:'words',t:'Выучить все слова из рамочек',p:'учебник, стр. 38'},
+  {id:'dialog',t:'Диалог — прочитать с выражением',p:'учебник, стр. 39'},
+  {id:'wb',t:'Рабочая тетрадь',p:'стр. 24 — делается в тетради'}
+];
+/* Реплики. **слово** — ударное (громче и чуть дольше), «…» — пауза.
+   tone: ↗ голос вверх, ↘ вниз. how — как сказать (подсказка по-русски). */
+const DLG=[
+ {who:'Tony', en:"Hi **David**. ↘ Are you **free** tonight? ↗", ru:"Привет, Дэвид. Ты сегодня вечером свободен?", how:"бодро, приветливо"},
+ {who:'David',en:"I **think** so. ↘ **Why**? ↘", ru:"Думаю, да. А что?", how:"спокойно, с интересом"},
+ {who:'Tony', en:"Because there's a **new thriller** on at the **Rex**. ↘ Would you like to **join** me? ↗", ru:"Потому что в «Рексе» идёт новый триллер. Не хочешь пойти со мной?", how:"с воодушевлением, приглашает"},
+ {who:'David',en:"**No**, thanks. ↘ I **don't** like **thrillers**. ↘", ru:"Нет, спасибо. Я не люблю триллеры.", how:"вежливо, но твёрдо"},
+ {who:'Tony', en:"**Oh** … What about a **comedy** then? ↗ There's one starring **Jim Carrey**. ↘", ru:"А… Тогда как насчёт комедии? Есть одна с Джимом Керри в главной роли.", how:"«Oh…» — чуть расстроенно, потом с новой надеждой"},
+ {who:'David',en:"I don't **know** … I don't **really** like **him**. ↘", ru:"Не знаю… Он мне не очень нравится.", how:"задумчиво, тянет слова"},
+ {who:'Tony', en:"What about a **pop concert** then? ↗", ru:"Тогда как насчёт поп-концерта?", how:"ещё раз пробует, с надеждой"},
+ {who:'David',en:"**Well**, pop music is **not really** my **thing** … ↘", ru:"Ну, поп-музыка — это не совсем моё…", how:"«Well» — протяжно, извиняясь"},
+ {who:'Tony', en:"Oh, I've **got** it! It's **Thursday** today and your **favourite sitcom** is on **TV**! ↘", ru:"О, придумал! Сегодня четверг, и по телевизору твой любимый ситком!", how:"радостно — придумал!"},
+ {who:'David',en:"**Yes**, that's **true** … Do you want to **watch** it with me? ↗", ru:"Да, точно… Хочешь посмотреть его со мной?", how:"оживился, приглашает"},
+ {who:'Tony', en:"That's a **great** idea! Let's meet at **your place** at **7:30** then! ↘", ru:"Отличная идея! Тогда встречаемся у тебя в 7:30!", how:"с восторгом"},
+ {who:'David',en:"**Cool**! How about some **pizza** for dinner? ↗", ru:"Класс! Как насчёт пиццы на ужин?", how:"весело"},
+ {who:'Tony', en:"Count me **in**! ↘", ru:"Я за! (Я в деле!)", how:"с энтузиазмом, громко"}
+];
+const PHRASES=[
+ ["Are you free tonight?","Ты сегодня вечером свободен?","I think so.","Думаю, да."],
+ ["Would you like to join me?","Не хочешь пойти со мной?","No, thanks.","Нет, спасибо."],
+ ["What about a pop concert?","Как насчёт поп-концерта?","Pop music is not really my thing.","Поп-музыка — это не совсем моё."],
+ ["How about a pizza?","Как насчёт пиццы?","Count me in!","Я за!"]
+];
+const plain=s=>s.replace(/\*\*/g,'').replace(/\s*[↗↘]/g,'').replace(/\s+/g,' ').trim();
+const marked=s=>s.replace(/\*\*(.+?)\*\*/g,'<b class="st">$1</b>').replace(/\s*↗/g,'&nbsp;<span class="up" title="голос вверх">↗</span>').replace(/\s*↘/g,'&nbsp;<span class="down" title="голос вниз">↘</span>');
+
+/* ═══ ХРАНИЛИЩЕ ═══ done — сделанные пункты домашки (главная считает их), roles — пройденные роли */
+const Store={k:'hw-4b',
+  all(){ try{ const d=JSON.parse(localStorage.getItem(this.k)); return {done:[],roles:[],ru:true,cat:true,...(d||{})}; }catch(e){ return {done:[],roles:[],ru:true,cat:true}; } },
+  set(p){ try{ localStorage.setItem(this.k,JSON.stringify({...this.all(),...p})); }catch(e){} },
+  isDone(id){ return this.all().done.includes(id); },
+  mark(id,on){ const d=this.all().done.filter(x=>x!==id); if(on) d.push(id); this.set({done:d}); },
+  catOn(){ return this.all().cat!==false; }
+};
+/* прогресс тренажёра слов — тот же расчёт, что на главной */
+function wordsProgress(){
+  try{
+    const d=JSON.parse(localStorage.getItem('sp6-4b')||'{}'), m=JSON.parse(localStorage.getItem('sp6-4b-m')||'null');
+    const pk=m&&Array.isArray(m.picked)&&m.picked.length?m.picked:null;
+    const n=Object.entries(d).filter(([k,w])=>w&&w.learned&&(!pk||pk.includes(k))).length;
+    return {n, of: pk?pk.length:(m?38:24)};
+  }catch(e){ return {n:0,of:24}; }
+}
+
+/* ═══ ГОЛОСА ═══ у Тони и Дэвида разные голоса, если их два; иначе — разная высота */
+let VO={Tony:null,David:null};
+function pickVoices(){
+  try{
+    const v=speechSynthesis.getVoices().filter(x=>/^en/.test(x.lang));
+    const gb=v.filter(x=>x.lang==='en-GB'), rest=v.filter(x=>x.lang!=='en-GB');
+    const order=[...gb,...rest];
+    VO.Tony=order[0]||null; VO.David=order.find(x=>x!==VO.Tony&&x.lang===(VO.Tony&&VO.Tony.lang))||order[1]||order[0]||null;
+  }catch(e){}
+}
+try{ pickVoices(); speechSynthesis.addEventListener('voiceschanged',pickVoices); }catch(e){}
+let RATE=.85;
+function sayLine(text,who,onend){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(plain(text).replace(/…/g,', '));
+    u.lang='en-GB'; u.rate=RATE;
+    const v=VO[who]; if(v){ u.voice=v; u.lang=v.lang; }
+    u.pitch= who==='David' ? (VO.David&&VO.David!==VO.Tony?1:1.25) : .95;
+    if(onend){ let fired=false; const fin=()=>{ if(!fired){ fired=true; onend(); } }; u.onend=fin; u.onerror=fin;
+      setTimeout(fin, 1500+plain(text).split(' ').length*700); }
+    speechSynthesis.speak(u);
+  }catch(e){ if(onend) setTimeout(onend,300); }
+}
+function stopSpeech(){ try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* ═══ ЭКРАНЫ ═══ */
+const scene=document.getElementById('scene'), homeBtn=document.getElementById('home');
+let playing=false;
+function enter(){ window.scrollTo(0,0); }
+function bubble(mood,text){ return cat(mood,text); }
+
+function home(){
+  stopSpeech(); playing=false; homeBtn.style.visibility='hidden';
+  const w=wordsProgress(), D=Store.all();
+  if(w.n>=w.of&&w.of>0&&!D.done.includes('words')) Store.mark('words',true);
+  const S=Store.all(), nDone=S.done.length;
+  scene.innerHTML=`
+    <p class="eyebrow">Домашка · Spotlight 6 · 4b</p><h1>How about…?</h1>
+    <p class="sub">Досуг и увлечения. Учебник, стр. 38–39, и рабочая тетрадь, стр. 24.</p>
+    <ul class="hw">${HW.map(h=>`<li class="${S.done.includes(h.id)?'ok':''}">
+      <button class="tick" data-id="${h.id}" aria-pressed="${S.done.includes(h.id)}" aria-label="Отметить: ${h.t}">${S.done.includes(h.id)?'✓':''}</button>
+      <div><b>${h.t}</b><small>${h.p}${h.id==='words'?` · выучено ${w.n} из ${w.of}`:''}${h.id==='dialog'&&S.roles.length?` · прочитано за ${S.roles.map(r=>r==='Tony'?'Тони':'Дэвида').join(' и ')}`:''}</small>
+        ${h.id==='words'?`<a class="go" href="slova-4b.html">Тренажёр слов →</a>`:''}
+        ${h.id==='dialog'?`<div class="row2"><button class="go" id="toDlg">Диалог →</button><button class="go" id="toRoles">По ролям →</button></div>`:''}
+      </div></li>`).join('')}</ul>
+    ${bubble(nDone===3?'happy':'calm', nDone===3?'Вся домашка сделана! Count me in — на мурлыканье. Мур.'
+      : nDone? `Сделано ${nDone} из 3. Остальное — по одному кусочку.` : 'Привет. Сначала слова, потом диалог. А я пока полежу. Мур.')}`;
+  scene.querySelectorAll('.tick').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; Store.mark(id,!Store.isDone(id)); if(Store.isDone(id)) purr(); home(); });
+  document.getElementById('toDlg').onclick=dialog;
+  document.getElementById('toRoles').onclick=roles;
+  enter();
+}
+
+/* весь диалог: слушать, смотреть перевод, учиться интонации */
+function dialog(){
+  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  const ru=Store.all().ru;
+  scene.innerHTML=`
+    <p class="eyebrow">Учебник, стр. 39 · упр. 6</p><h1>Диалог</h1>
+    <p class="sub">Нажми на реплику — услышишь. <b class="st">Жирное</b> слово — ударное. ↗ — голос вверх, ↘ — вниз, «…» — пауза.</p>
+    <div class="ctl">
+      <button class="speak" id="playAll">▶ Весь диалог</button>
+      <button class="spd ${RATE<.8?'on':''}" id="slow">🐢 Медленно</button>
+      <button class="spd ${ru?'on':''}" id="ruBtn">Перевод</button>
+    </div>
+    <div class="dlg">${DLG.map((l,i)=>`<button class="ln ${l.who}" data-i="${i}">
+      <span class="who">${l.who}</span><span class="txt"><span class="en2">${marked(l.en)}</span>
+      <span class="how">${l.how}</span>${ru?`<span class="ru2">${l.ru}</span>`:''}</span></button>`).join('')}</div>
+    <button class="next" id="tips">Как читать с выражением</button>
+    <button class="next alt" id="toRoles2">Читать по ролям →</button>`;
+  scene.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{ playing=false; const l=DLG[+b.dataset.i]; hi(+b.dataset.i); sayLine(l.en,l.who,()=>hi(-1)); });
+  document.getElementById('playAll').onclick=()=>{ if(playing){ playing=false; stopSpeech(); hi(-1); paintPlay(); return; } playing=true; paintPlay(); playFrom(0); };
+  document.getElementById('slow').onclick=()=>{ RATE=RATE<.8?.85:.65; dialog(); };
+  document.getElementById('ruBtn').onclick=()=>{ Store.set({ru:!Store.all().ru}); dialog(); };
+  document.getElementById('tips').onclick=tips;
+  document.getElementById('toRoles2').onclick=roles;
+  enter();
+}
+function paintPlay(){ const b=document.getElementById('playAll'); if(b){ b.textContent=playing?'■ Стоп':'▶ Весь диалог'; b.classList.toggle('on',playing); } }
+function hi(i){ scene.querySelectorAll('.ln').forEach(b=>b.classList.toggle('now',+b.dataset.i===i));
+  const el=scene.querySelector(`.ln[data-i="${i}"]`); if(el&&el.scrollIntoView) try{ el.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} }
+function playFrom(i){
+  if(!playing) return;
+  if(i>=DLG.length){ playing=false; hi(-1); paintPlay(); return; }
+  hi(i); sayLine(DLG[i].en,DLG[i].who,()=>{ if(playing) setTimeout(()=>playFrom(i+1),450); });
+}
+
+function tips(){
+  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  const ex=(t,w)=>`<button class="exl" data-t="${t.replace(/"/g,'&quot;')}" data-w="${w}">🔊 ${marked(t)}</button>`;
+  scene.innerHTML=`
+    <p class="eyebrow">Чтобы звучало живо</p><h1>Как читать с выражением</h1>
+    <div class="tipc"><b>1. Вопрос «да или нет?» — голос вверх ↗</b>
+      ${ex("Are you **free** tonight? ↗",'Tony')}${ex("Would you like to **join** me? ↗",'Tony')}</div>
+    <div class="tipc"><b>2. Предложить что-то — тоже вверх, дружелюбно ↗</b><small>What about…? How about…? — «как насчёт…?»</small>
+      ${ex("What about a **comedy** then? ↗",'Tony')}${ex("How about some **pizza** for dinner? ↗",'David')}</div>
+    <div class="tipc"><b>3. Вопрос со словом Why, What, Where — голос вниз ↘</b>
+      ${ex("I **think** so. ↘ **Why**? ↘",'David')}</div>
+    <div class="tipc"><b>4. «…» — пауза: человек думает или расстроился</b><small>Не торопись, выдержи паузу на «Oh…», «I don't know…», «Well…».</small>
+      ${ex("I don't **know** … I don't **really** like **him**. ↘",'David')}</div>
+    <div class="tipc"><b>5. «!» — с энергией и улыбкой</b>
+      ${ex("Oh, I've **got** it! It's **Thursday** today!",'Tony')}${ex("Count me **in**! ↘",'Tony')}</div>
+    <div class="tipc"><b>6. Характеры</b><small><b>Тони</b> весёлый и настойчивый: не сдаётся, предлагает снова и снова. <b>Дэвид</b> сначала вежливо отказывается, тянет «Well…», а в конце оживляется: «Cool!»</small></div>
+    <div class="tipc"><b>Полезные фразы из упр. 5</b>
+      <table class="ph">${PHRASES.map(([a,ar,b,br])=>`<tr><td><span class="say1" data-t="${a}">${a}</span><small>${ar}</small></td><td><span class="say1" data-t="${b}">${b}</span><small>${br}</small></td></tr>`).join('')}</table></div>
+    <button class="next" id="toRoles3">Читать по ролям →</button>`;
+  scene.querySelectorAll('.exl').forEach(b=>b.onclick=()=>sayLine(b.dataset.t,b.dataset.w));
+  scene.querySelectorAll('.say1').forEach(b=>b.onclick=()=>sayLine(b.dataset.t,'Tony'));
+  document.getElementById('toRoles3').onclick=roles;
+  enter();
+}
+
+/* по ролям: телефон читает партнёра, она — свою роль */
+let ME=null, RI=0, MICOK=0;
+function roles(){
+  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  const R=Store.all().roles;
+  scene.innerHTML=`
+    <p class="eyebrow">Читаем по ролям</p><h1>Кем будешь?</h1>
+    <p class="sub">Телефон читает за другого, ты — свою роль вслух. Потом поменяйтесь ролями — так диалог запомнится целиком.</p>
+    <div class="pick">
+      <button class="role Tony" data-r="Tony"><b>Тони</b><small>приглашает и уговаривает${R.includes('Tony')?' · ✓ уже читала':''}</small></button>
+      <button class="role David" data-r="David"><b>Дэвид</b><small>отказывается, а потом соглашается${R.includes('David')?' · ✓ уже читала':''}</small></button>
+    </div>
+    ${bubble('calm','Читай медленно и громко, как будто правда зовёшь друга. Я слушаю. Мур.')}`;
+  scene.querySelectorAll('.role').forEach(b=>b.onclick=()=>{ ME=b.dataset.r; RI=0; MICOK=0; roleStep(); });
+  enter();
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function roleStep(){
+  stopSpeech();
+  if(RI>=DLG.length) return roleDone();
+  const l=DLG[RI], mine=l.who===ME;
+  const past=DLG.slice(Math.max(0,RI-2),RI).map((p,k)=>`<p class="past ${p.who}"><b>${p.who}:</b> ${plain(p.en)}</p>`).join('');
+  scene.innerHTML=`
+    <div class="rrail">${DLG.map((_,i)=>`<i class="${i<RI?'done':i===RI?'now':''}"></i>`).join('')}</div>
+    ${past}
+    <div class="cur ${l.who} ${mine?'mine':''}">
+      <span class="who">${mine?'Ты — '+l.who:l.who}</span>
+      <p class="big">${marked(l.en)}</p>
+      <p class="how">${mine?'Скажи '+l.how:l.how}</p>
+      ${Store.all().ru?`<p class="ru2">${l.ru}</p>`:''}
+    </div>
+    <div id="heard"></div>
+    ${mine?`${SR?`<button class="mic" id="mic">🎤 Скажи — я послушаю</button>`:''}
+      <button class="next" id="nx">Я прочитала → дальше</button>
+      <button class="ghostbtn" id="hint">🔊 Сначала послушать, как надо</button>`
+     :`<button class="next" id="nx">Дальше →</button><button class="ghostbtn" id="again">🔊 Ещё раз</button>`}`;
+  document.getElementById('nx').onclick=()=>{ RI++; roleStep(); };
+  if(mine){
+    document.getElementById('hint').onclick=()=>sayLine(l.en,l.who);
+    const mic=document.getElementById('mic'); if(mic) mic.onclick=()=>listen(l,mic);
+  } else {
+    document.getElementById('again').onclick=()=>sayLine(l.en,l.who);
+    setTimeout(()=>sayLine(l.en,l.who),250);
+  }
+  window.scrollTo(0,0);
+}
+/* проверка голосом: какие слова услышаны */
+function listen(l,btn){
+  let rec; try{ rec=new SR(); }catch(e){ btn.remove(); return; }
+  rec.lang='en-GB'; rec.interimResults=false; rec.maxAlternatives=3;
+  btn.classList.add('on'); btn.textContent='Слушаю… говори';
+  let got=false;
+  rec.onresult=e=>{
+    got=true;
+    const alts=[...e.results[0]].map(a=>a.transcript.toLowerCase());
+    const heard=new Set(alts.join(' ').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean));
+    const W=plain(l.en).replace(/…/g,'').split(/\s+/).filter(Boolean);
+    const norm=w=>w.toLowerCase().replace(/[^a-z0-9']/g,'');
+    const okN=W.filter(w=>heard.has(norm(w))||(norm(w)==='7:30'||norm(w)==='730')&&/seven|7/.test(alts.join(' '))).length;
+    const pct=Math.round(okN/W.length*100);
+    document.getElementById('heard').innerHTML=`<p class="heard">${W.map(w=>`<span class="${heard.has(norm(w))?'ok':'miss'}">${w}</span>`).join(' ')}</p>
+      <p class="sub">${pct>=80?'Отлично звучит! Я всё поняла.':pct>=50?'Почти! Красные слова скажи чётче.':'Я расслышала не всё. Попробуй ещё раз, медленнее и громче.'}</p>`;
+    if(pct>=80){ MICOK++; try{ purr(); }catch(e){} }
+  };
+  rec.onerror=()=>{ document.getElementById('heard').innerHTML='<p class="sub">Микрофон не включился. Ничего страшного — просто прочитай вслух и нажми «Дальше».</p>'; };
+  rec.onend=()=>{ btn.classList.remove('on'); btn.textContent=got?'🎤 Ещё раз':'🎤 Скажи — я послушаю'; };
+  try{ rec.start(); }catch(e){ btn.classList.remove('on'); }
+}
+function roleDone(){
+  const S=Store.all(); const R=[...new Set([...S.roles,ME])]; Store.set({roles:R});
+  if(R.length===2&&!Store.isDone('dialog')) Store.mark('dialog',true);
+  const other=ME==='Tony'?'David':'Tony';
+  scene.innerHTML=`
+    <p class="eyebrow">Читаем по ролям</p><h1>${R.length===2?'Обе роли прочитаны!':'Роль '+(ME==='Tony'?'Тони':'Дэвида')+' прочитана!'}</h1>
+    ${bubble('happy', R.length===2?'Ты прочитала диалог и за Тони, и за Дэвида. Теперь — маме или учителю, с выражением. Count me in! Мур.'
+      : `Хорошо. Теперь поменяйтесь: прочитай за ${other==='Tony'?'Тони':'Дэвида'}. Так диалог запомнится целиком.`)}
+    ${R.length<2?`<button class="next" id="swap">Читать за ${other==='Tony'?'Тони':'Дэвида'} →</button>`:''}
+    <button class="ghostbtn" id="toHome">← К домашке</button>`;
+  try{ purr(); }catch(e){}
+  const sw=document.getElementById('swap'); if(sw) sw.onclick=()=>{ ME=other; RI=0; MICOK=0; roleStep(); };
+  document.getElementById('toHome').onclick=home;
+  enter();
+}
+
+homeBtn.onclick=()=>home();
+const cb=document.getElementById('catBtn');
+function paintCat(){ cb.innerHTML=mashkaSVG('head','calm'); cb.classList.toggle('off',!Store.catOn()); }
+cb.onclick=()=>{ Store.set({cat:!Store.catOn()}); paintCat(); const t=scene.querySelector('h1'); if(t&&/Кем будешь/.test(t.textContent)) roles(); else if(t&&/How about/.test(t.textContent)) home(); };
+paintCat();
+(function start(){ const h=(location.hash||'').slice(1); if(h==='dialog') dialog(); else if(h==='roles') roles(); else if(h==='tips') tips(); else home(); })();
+
+</script>
+</body>
+</html>
