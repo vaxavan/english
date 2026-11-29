@@ -108,9 +108,33 @@ h1{font-size:clamp(28px,7.5vw,40px);font-weight:400;margin:0 0 10px;line-height:
 .go{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font:14px/1 system-ui,sans-serif;text-decoration:none}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
 .dlg{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
-.ln{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;transition:background .2s,border-color .2s}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 8px;transition:background .2s,border-color .2s;cursor:pointer}
 .ln.now{border-color:var(--ink);background:#fffbea}
-.who{font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 0 0}
+.ln.paused{background:#fff;border-style:dashed}
+.pl{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font:16px/1 system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;align-self:start}
+.ln.now:not(.paused) .pl{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.who{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:2px 0 3px}
+.w{cursor:pointer;border-radius:4px;transition:background .15s}
+.w:active,.w.sel{background:#ffe7a8}
+.wpop{position:fixed;z-index:80;min-width:200px;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--paper);padding:11px 12px;border-radius:12px;font:15px/1.35 system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.wp-t b{font:600 20px/1.2 Georgia,serif}.wp-ipa{opacity:.75;font-size:15px;margin-left:4px}
+.wp-ru{margin:3px 0 0}
+.wp-btns{display:flex;gap:6px;margin-top:10px}
+.wp-btns button{border-radius:999px;padding:10px 13px;font:15px/1 system-ui,sans-serif;background:rgba(255,255,255,.15);color:var(--paper)}
+.wp-add{flex:1;background:#e0853f!important;color:#fff!important;font-weight:600!important}
+.wp-add.in{background:rgba(127,174,140,.4)!important}
+main.withbar{padding-bottom:170px}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#f2efe6;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(18,36,28,.08);
+  padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
+.prow{display:flex;gap:8px;max-width:660px;margin:0 auto}
+.pmain{flex:1;padding:14px;border-radius:12px;background:var(--ink);color:var(--paper);font:16px/1 system-ui,sans-serif}
+.pmain.on{background:var(--clay)}
+.pstop{width:52px;border-radius:12px;background:#fff;border:1px solid var(--line);font:16px/1 system-ui,sans-serif}
+.seg{display:flex;gap:4px;max-width:660px;margin:8px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+.sg{flex:1;padding:9px 4px;border-radius:9px;font:13.5px/1 system-ui,sans-serif;color:var(--dim);white-space:nowrap}
+.sg.on{background:var(--moss);color:#fff}
+.pnow{max-width:660px;margin:6px auto 0;font:12.5px/1.2 system-ui,sans-serif;color:var(--dim);text-align:center}
+.cur+#heard+.seg,#heard+.seg{margin:14px 0 0}
 .Tony .who{color:#2c4f86}.David .who{color:#94561e}
 .en2{display:block;font-size:19px;line-height:1.4}
 .how{display:block;font:italic 13.5px/1.35 system-ui,sans-serif;color:var(--dim);margin-top:3px}
@@ -332,29 +356,107 @@ function pickVoices(){
   }catch(e){}
 }
 try{ pickVoices(); speechSynthesis.addEventListener('voiceschanged',pickVoices); }catch(e){}
-let RATE=.85;
-function sayLine(text,who,onend){
+/* скорость: медленно / обычно / быстро — выбор запоминается */
+const SPEEDS={slow:{r:.6,t:'🐢 Медленно'},normal:{r:.85,t:'Обычно'},fast:{r:1.1,t:'🐇 Быстро'}};
+function speedKey(){ const k=Store.all().speed; return SPEEDS[k]?k:'normal'; }
+function rate(){ return SPEEDS[speedKey()].r; }
+/* каждый запуск речи получает номер: после cancel() браузер может вызвать onend старой фразы — его игнорируем */
+let SPK=0;
+function sayLine(text,who,onend,r){
+  const my=++SPK;
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(plain(text).replace(/…/g,', '));
-    u.lang='en-GB'; u.rate=RATE;
+    u.lang='en-GB'; u.rate=r||rate();
     const v=VO[who]; if(v){ u.voice=v; u.lang=v.lang; }
     u.pitch= who==='David' ? (VO.David&&VO.David!==VO.Tony?1:1.25) : .95;
-    if(onend){ let fired=false; const fin=()=>{ if(!fired){ fired=true; onend(); } }; u.onend=fin; u.onerror=fin;
-      setTimeout(fin, 1500+plain(text).split(' ').length*700); }
+    if(onend){ let fired=false; const fin=()=>{ if(!fired&&my===SPK){ fired=true; onend(); } }; u.onend=fin; u.onerror=fin;
+      /* запасной таймер, если телефон не сообщит о конце фразы */
+      setTimeout(fin, (2500+plain(text).split(' ').length*800)/(u.rate/.85)); }
     speechSynthesis.speak(u);
-  }catch(e){ if(onend) setTimeout(onend,300); }
+  }catch(e){ if(onend) setTimeout(()=>{ if(my===SPK) onend(); },300); }
 }
-function stopSpeech(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function sayWord(w,r){ ++SPK; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(w); u.lang='en-GB'; u.rate=r; if(VO.Tony){ u.voice=VO.Tony; u.lang=VO.Tony.lang; } speechSynthesis.speak(u); }catch(e){} }
+function stopSpeech(){ ++SPK; try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* ═══ СЛОВАРИК ДИАЛОГА ═══ нажала на слово — транскрипция, перевод, произношение */
+const GL={
+ "hi":["привет","haɪ"],"david":["Дэвид (имя)","ˈdeɪvɪd"],"tony":["Тони (имя)","ˈtəʊni"],"are":["есть — to be для you, we, they","ɑː"],"you":["ты, вы","juː"],
+ "free":["свободный","friː"],"tonight":["сегодня вечером","təˈnaɪt"],"i":["я","aɪ"],"think":["думать; I think so — думаю, да","θɪŋk"],"so":["так","səʊ"],
+ "why":["почему; а что?","waɪ"],"because":["потому что","bɪˈkɒz"],"there's":["есть, идёт (= there is)","ðeəz"],"a":["артикль: один, какой-то","ə"],
+ "new":["новый","njuː"],"thriller":["триллер","ˈθrɪlə"],"thrillers":["триллеры","ˈθrɪləz"],"on":["на; be on — идти (о фильме, передаче)","ɒn"],
+ "at":["в; at the Rex — в кинотеатре «Рекс»","æt"],"the":["артикль: этот, тот самый","ðə"],"rex":["«Рекс» — название кинотеатра","reks"],
+ "would":["would you like…? — не хочешь ли…?","wʊd"],"like":["нравиться; would like — хотеть","laɪk"],"to":["частица перед глаголом; к, в","tə"],
+ "join":["присоединиться; join me — пойти со мной","dʒɔɪn"],"me":["меня, мне","miː"],"no":["нет","nəʊ"],"thanks":["спасибо","θæŋks"],
+ "don't":["не (= do not)","dəʊnt"],"oh":["о!, ах","əʊ"],"what":["что; what about…? — как насчёт…?","wɒt"],"about":["о, про; how/what about…? — как насчёт…?","əˈbaʊt"],
+ "comedy":["комедия","ˈkɒmədi"],"then":["тогда","ðen"],"there":["там; there is — есть","ðeə"],"one":["один; здесь — одна такая (комедия)","wʌn"],"starring":["в главной роли","ˈstɑːrɪŋ"],
+ "jim":["Джим (имя)","dʒɪm"],"carrey":["Керри — Джим Керри, актёр","ˈkæri"],"know":["знать","nəʊ"],"really":["правда; not really — не очень","ˈrɪəli"],
+ "him":["его, ему","hɪm"],"pop":["поп- (поп-музыка)","pɒp"],"concert":["концерт","ˈkɒnsət"],"well":["ну…","wel"],"music":["музыка","ˈmjuːzɪk"],
+ "is":["есть — to be для he, she, it","ɪz"],"not":["не","nɒt"],"my":["мой; my thing — моё","maɪ"],"thing":["вещь; not my thing — не моё","θɪŋ"],
+ "i've":["у меня (= I have); I've got it! — придумал!","aɪv"],"got":["got it — понял, придумал","ɡɒt"],"it":["это, его","ɪt"],"it's":["это (= it is)","ɪts"],
+ "thursday":["четверг","ˈθɜːzdeɪ"],"today":["сегодня","təˈdeɪ"],"and":["и","ænd"],"your":["твой, ваш","jɔː"],"favourite":["любимый","ˈfeɪvərɪt"],
+ "sitcom":["ситком, комедийный сериал","ˈsɪtkɒm"],"tv":["телевизор; on TV — по телевизору","ˌtiːˈviː"],"yes":["да","jes"],"that's":["это (= that is)","ðæts"],
+ "true":["правда; that's true — точно","truː"],"do":["вспомогательный глагол в вопросе: Do you…?","duː"],"want":["хотеть","wɒnt"],"watch":["смотреть","wɒtʃ"],
+ "with":["с","wɪð"],"that":["то, это","ðæt"],"great":["отличный","ɡreɪt"],"idea":["идея","aɪˈdɪə"],"let's":["давай(те) (= let us)","lets"],
+ "meet":["встретиться","miːt"],"place":["место; at your place — у тебя дома","pleɪs"],"cool":["класс!, круто","kuːl"],"how":["как; how about…? — как насчёт…?","haʊ"],
+ "some":["немного, несколько","sʌm"],"pizza":["пицца","ˈpiːtsə"],"for":["на, для; for dinner — на ужин","fɔː"],"dinner":["ужин","ˈdɪnə"],
+ "count":["считать; Count me in! — Я за!","kaʊnt"],"in":["в; Count me in! — Я в деле!","ɪn"]
+};
+function glossOf(t){ const k=t.toLowerCase().replace(/’/g,"'"); return GL[k]||null; }
+/* оборачиваем каждое английское слово в нажимаемый кусочек */
+function wrapWords(root){
+  root.querySelectorAll('.en2, .big').forEach(el=>{
+    if(el.dataset.wrapped) return; el.dataset.wrapped=1;
+    const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null); const nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(n=>{ const t=n.nodeValue; if(!/[A-Za-z]/.test(t)) return;
+      const f=document.createDocumentFragment(); let last=0;
+      t.replace(/[A-Za-z]+(?:['’][a-z]+)?/g,(m,i)=>{ f.appendChild(document.createTextNode(t.slice(last,i)));
+        const sp=document.createElement('span'); sp.className='w'; sp.textContent=m; f.appendChild(sp); last=i+m.length; return m; });
+      f.appendChild(document.createTextNode(t.slice(last))); n.replaceWith(f); });
+  });
+}
+/* мой словарик — общий с «Правилами» (тот же ключ my-dict) */
+const DICT={get(){ try{ return JSON.parse(localStorage.getItem('my-dict'))||[]; }catch(e){ return []; } },
+  has(en){ return this.get().some(x=>x.en.toLowerCase()===en.toLowerCase()); },
+  add(en,ru){ const a=this.get(); if(!this.has(en)) a.unshift({en,ru,at:Date.now(),ok:0}); try{ localStorage.setItem('my-dict',JSON.stringify(a)); }catch(e){} },
+  del(en){ try{ localStorage.setItem('my-dict',JSON.stringify(this.get().filter(x=>x.en.toLowerCase()!==en.toLowerCase()))); }catch(e){} }};
+let wpop=null;
+function closePop(){ if(wpop){ wpop.remove(); wpop=null; } document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')); }
+document.addEventListener('click',e=>{
+  if(wpop&&wpop.contains(e.target)) return;
+  const w=e.target.closest&&e.target.closest('.w');
+  closePop();
+  if(!w) return;
+  e.preventDefault(); e.stopPropagation();
+  pauseIfPlaying();
+  const word=w.textContent, g=glossOf(word), base=word.toLowerCase()==='i'?'I':word.replace(/^[A-Z](?=[a-z])/,c=>/^(David|Tony|Rex|Jim|Carrey|Thursday)$/.test(word)?c:c.toLowerCase());
+  w.classList.add('sel');
+  wpop=document.createElement('div'); wpop.className='wpop';
+  const draw=()=>{ const inD=DICT.has(base);
+    wpop.innerHTML=`<div class="wp-t"><b>${base}</b>${g&&g[1]?` <span class="wp-ipa">/${g[1]}/</span>`:''}</div>
+      <div class="wp-ru">${g?g[0]:'<span style="opacity:.7">перевода нет — спроси маму 🙂</span>'}</div>
+      <div class="wp-btns"><button class="wp-say" type="button" aria-label="Произнести">🔊</button><button class="wp-slow" type="button" aria-label="Произнести медленно">🐢</button>
+      <button class="wp-add ${inD?'in':''}" type="button">${inD?'✓ в словарике':'＋ в словарик'}</button></div>`;
+    wpop.querySelector('.wp-say').onclick=()=>sayWord(base,.85);
+    wpop.querySelector('.wp-slow').onclick=()=>sayWord(base,.45);
+    wpop.querySelector('.wp-add').onclick=()=>{ if(DICT.has(base)) DICT.del(base); else DICT.add(base,g?g[0]:''); draw(); };
+  };
+  draw(); document.body.appendChild(wpop);
+  const r=w.getBoundingClientRect(), pw=wpop.offsetWidth;
+  wpop.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2))+'px';
+  const top=r.top-wpop.offsetHeight-10; wpop.style.top=(top>8?top:r.bottom+10)+'px';
+  sayWord(base,.85);
+},true);
+addEventListener('scroll',()=>{ if(wpop){ wpop.remove(); wpop=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel')); } },{passive:true});
 
 /* ═══ ЭКРАНЫ ═══ */
 const scene=document.getElementById('scene'), homeBtn=document.getElementById('home');
-let playing=false;
 function enter(){ window.scrollTo(0,0); }
+function leaveDialog(){ stopSpeech(); P={mode:null,i:-1,paused:false}; closePop(); scene.classList.remove('withbar'); }
 function bubble(mood,text){ return cat(mood,text); }
 
 function home(){
-  stopSpeech(); playing=false; homeBtn.style.visibility='hidden';
+  leaveDialog(); homeBtn.style.visibility='hidden';
   const w=wordsProgress(), D=Store.all();
   if(w.n>=w.of&&w.of>0&&!D.done.includes('words')) Store.mark('words',true);
   const S=Store.all(), nDone=S.done.length;
@@ -375,42 +477,71 @@ function home(){
   enter();
 }
 
-/* весь диалог: слушать, смотреть перевод, учиться интонации */
+/* весь диалог: слушать, смотреть перевод, учиться интонации.
+   Плеер: P.mode — 'line' (одна реплика) или 'all' (весь диалог), P.i — какая реплика, P.paused — на паузе */
+let P={mode:null,i:-1,paused:false};
 function dialog(){
-  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  stopPlayer(); homeBtn.style.visibility='visible';
   const ru=Store.all().ru;
   scene.innerHTML=`
     <p class="eyebrow">Учебник, стр. 39 · упр. 6</p><h1>Диалог</h1>
-    <p class="sub">Нажми на реплику — услышишь. <b class="st">Жирное</b> слово — ударное. ↗ — голос вверх, ↘ — вниз, «…» — пауза.</p>
-    <div class="ctl">
-      <button class="speak" id="playAll">▶ Весь диалог</button>
-      <button class="spd ${RATE<.8?'on':''}" id="slow">🐢 Медленно</button>
-      <button class="spd ${ru?'on':''}" id="ruBtn">Перевод</button>
-    </div>
-    <div class="dlg">${DLG.map((l,i)=>`<button class="ln ${l.who}" data-i="${i}">
-      <span class="who">${l.who}</span><span class="txt"><span class="en2">${marked(l.en)}</span>
-      <span class="how">${l.how}</span>${ru?`<span class="ru2">${l.ru}</span>`:''}</span></button>`).join('')}</div>
+    <p class="sub"><b>▶</b> — послушать фразу, ещё раз — остановить. <b>Нажми на слово</b> — перевод и произношение.<br>
+      <b class="st">Жирное</b> — ударное слово, ↗ голос вверх, ↘ вниз, «…» — пауза.</p>
+    <div class="ctl"><button class="spd ${ru?'on':''}" id="ruBtn">Перевод</button></div>
+    <div class="dlg">${DLG.map((l,i)=>`<div class="ln ${l.who}" data-i="${i}">
+      <button class="pl" data-i="${i}" aria-label="Послушать реплику ${i+1}">▶</button>
+      <div class="txt"><span class="who">${l.who}</span><span class="en2">${marked(l.en)}</span>
+      <span class="how">${l.how}</span>${ru?`<span class="ru2">${l.ru}</span>`:''}</div></div>`).join('')}</div>
     <button class="next" id="tips">Как читать с выражением</button>
-    <button class="next alt" id="toRoles2">Читать по ролям →</button>`;
-  scene.querySelectorAll('.ln').forEach(b=>b.onclick=()=>{ playing=false; const l=DLG[+b.dataset.i]; hi(+b.dataset.i); sayLine(l.en,l.who,()=>hi(-1)); });
-  document.getElementById('playAll').onclick=()=>{ if(playing){ playing=false; stopSpeech(); hi(-1); paintPlay(); return; } playing=true; paintPlay(); playFrom(0); };
-  document.getElementById('slow').onclick=()=>{ RATE=RATE<.8?.85:.65; dialog(); };
+    <button class="next alt" id="toRoles2">Читать по ролям →</button>
+    <div class="pbar" id="pbar"></div>`;
+  scene.classList.add('withbar');
+  wrapWords(scene);
+  scene.querySelectorAll('.pl').forEach(b=>b.onclick=()=>toggleLine(+b.dataset.i));
+  /* нажатие на свободное место карточки — то же, что ▶ */
+  scene.querySelectorAll('.ln').forEach(c=>c.onclick=e=>{ if(e.target.closest('.w,.pl')) return; toggleLine(+c.dataset.i); });
   document.getElementById('ruBtn').onclick=()=>{ Store.set({ru:!Store.all().ru}); dialog(); };
   document.getElementById('tips').onclick=tips;
   document.getElementById('toRoles2').onclick=roles;
-  enter();
+  paintBar(); enter();
 }
-function paintPlay(){ const b=document.getElementById('playAll'); if(b){ b.textContent=playing?'■ Стоп':'▶ Весь диалог'; b.classList.toggle('on',playing); } }
-function hi(i){ scene.querySelectorAll('.ln').forEach(b=>b.classList.toggle('now',+b.dataset.i===i));
-  const el=scene.querySelector(`.ln[data-i="${i}"]`); if(el&&el.scrollIntoView) try{ el.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} }
-function playFrom(i){
-  if(!playing) return;
-  if(i>=DLG.length){ playing=false; hi(-1); paintPlay(); return; }
-  hi(i); sayLine(DLG[i].en,DLG[i].who,()=>{ if(playing) setTimeout(()=>playFrom(i+1),450); });
+function speedChips(){ return `<div class="seg" role="group" aria-label="Скорость">${Object.entries(SPEEDS).map(([k,v])=>`<button class="sg ${speedKey()===k?'on':''}" data-s="${k}">${v.t}</button>`).join('')}</div>`; }
+function bindSpeed(root,after){ root.querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ Store.set({speed:b.dataset.s}); root.querySelectorAll('.sg').forEach(x=>x.classList.toggle('on',x===b)); if(after) after(); }); }
+function paintBar(){
+  const bar=document.getElementById('pbar'); if(!bar) return;
+  const all=P.mode==='all', run=P.mode&&!P.paused;
+  const main= all&&!P.paused ? '⏸ Пауза' : all&&P.paused ? '▶ Продолжить' : '▶ Весь диалог';
+  bar.innerHTML=`<div class="prow"><button class="pmain ${all&&!P.paused?'on':''}" id="pmain">${main}</button>
+      ${P.mode?`<button class="pstop" id="pstop" aria-label="Остановить и сначала">■</button>`:''}</div>
+    ${speedChips()}
+    ${all||P.mode==='line'?`<div class="pnow">${P.paused?'На паузе':'Сейчас'}: реплика ${P.i+1} из ${DLG.length} · ${DLG[P.i].who}</div>`:''}`;
+  document.getElementById('pmain').onclick=()=>{ if(P.mode==='all'&&!P.paused) pausePlayer(); else if(P.mode==='all'&&P.paused) resumePlayer(); else startAll(0); };
+  const st=document.getElementById('pstop'); if(st) st.onclick=()=>stopPlayer();
+  /* скорость меняется сразу: текущая фраза начинается заново с новой скоростью */
+  bindSpeed(bar,()=>{ if(P.mode&&!P.paused){ if(P.mode==='all') startAll(P.i); else playOne(P.i); } });
+  scene.querySelectorAll('.ln').forEach(c=>{ const i=+c.dataset.i, on=P.mode&&P.i===i;
+    c.classList.toggle('now',!!on); c.classList.toggle('paused',!!(on&&P.paused));
+    const b=c.querySelector('.pl'); if(b){ b.textContent=on&&!P.paused?'■':'▶'; b.setAttribute('aria-label',on&&!P.paused?'Остановить':'Послушать реплику '+(i+1)); } });
 }
+function toggleLine(i){
+  if(P.mode&&P.i===i&&!P.paused){ stopPlayer(); return; }   /* второе нажатие — стоп */
+  playOne(i);
+}
+function playOne(i){ P={mode:'line',i,paused:false}; paintBar(); sayLine(DLG[i].en,DLG[i].who,()=>{ P={mode:null,i:-1,paused:false}; paintBar(); }); }
+function startAll(i){
+  if(i>=DLG.length){ stopPlayer(); return; }
+  P={mode:'all',i,paused:false}; paintBar(); scrollToLine(i);
+  sayLine(DLG[i].en,DLG[i].who,()=>{ if(P.mode==='all'&&!P.paused&&P.i===i) setTimeout(()=>{ if(P.mode==='all'&&!P.paused&&P.i===i) startAll(i+1); },450); });
+}
+function pausePlayer(){ stopSpeech(); P.paused=true; paintBar(); }
+function resumePlayer(){ startAll(P.i); }
+function stopPlayer(){ stopSpeech(); P={mode:null,i:-1,paused:false}; paintBar(); }
+function pauseIfPlaying(){ if(P.mode==='all'&&!P.paused) pausePlayer(); else if(P.mode==='line') stopPlayer(); }
+function scrollToLine(i){ const el=scene.querySelector(`.ln[data-i="${i}"]`); if(!el) return; const r=el.getBoundingClientRect();
+  if(r.top<60||r.bottom>innerHeight-150) try{ window.scrollBy({top:r.top-innerHeight/3,behavior:'smooth'}); }catch(e){ window.scrollBy(0,r.top-innerHeight/3); } }
 
 function tips(){
-  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  leaveDialog(); homeBtn.style.visibility='visible';
   const ex=(t,w)=>`<button class="exl" data-t="${t.replace(/"/g,'&quot;')}" data-w="${w}">🔊 ${marked(t)}</button>`;
   scene.innerHTML=`
     <p class="eyebrow">Чтобы звучало живо</p><h1>Как читать с выражением</h1>
@@ -437,7 +568,7 @@ function tips(){
 /* по ролям: телефон читает партнёра, она — свою роль */
 let ME=null, RI=0, MICOK=0;
 function roles(){
-  stopSpeech(); playing=false; homeBtn.style.visibility='visible';
+  leaveDialog(); homeBtn.style.visibility='visible';
   const R=Store.all().roles;
   scene.innerHTML=`
     <p class="eyebrow">Читаем по ролям</p><h1>Кем будешь?</h1>
@@ -452,7 +583,7 @@ function roles(){
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function roleStep(){
-  stopSpeech();
+  stopSpeech(); closePop();
   if(RI>=DLG.length) return roleDone();
   const l=DLG[RI], mine=l.who===ME;
   const past=DLG.slice(Math.max(0,RI-2),RI).map((p,k)=>`<p class="past ${p.who}"><b>${p.who}:</b> ${plain(p.en)}</p>`).join('');
@@ -466,10 +597,13 @@ function roleStep(){
       ${Store.all().ru?`<p class="ru2">${l.ru}</p>`:''}
     </div>
     <div id="heard"></div>
+    ${speedChips()}
     ${mine?`${SR?`<button class="mic" id="mic">🎤 Скажи — я послушаю</button>`:''}
       <button class="next" id="nx">Я прочитала → дальше</button>
       <button class="ghostbtn" id="hint">🔊 Сначала послушать, как надо</button>`
      :`<button class="next" id="nx">Дальше →</button><button class="ghostbtn" id="again">🔊 Ещё раз</button>`}`;
+  wrapWords(scene);
+  bindSpeed(scene);
   document.getElementById('nx').onclick=()=>{ RI++; roleStep(); };
   if(mine){
     document.getElementById('hint').onclick=()=>sayLine(l.en,l.who);
