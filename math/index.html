@@ -1140,7 +1140,6 @@ function home(){
         <span class="sdots">${dotsLvl(s.id)}</span>
         <span><span class="s-title">${esc(s.title)}${s.exam?'<span class="badge">к контрольной</span>':''}${x.flag?'<span class="badge warm">освежить</span>':''}</span><span class="s-sub">${esc(s.sub)}</span></span>
         <span class="s-go">${done?'✓':'›'}</span></button>`; }).join('')+`</div>`; }
-  path+=`<h2>Впереди: этого пока нет</h2><p class="fine">Эти темы будут позже — в учебнике 6 класса или в 7–9 классе. Тренажёров для них пока нет: они появятся, когда ты дойдёшь до этих тем в школе. Они нужны для ВПР и ОГЭ, поэтому на шкалах целей эти задания пока серые.</p><div class="chips">${Object.values(FUTURE).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
   $('#app').innerHTML=`
   <header class="hero"><div class="hero-cat" id="cat">${mashkaSVG('loaf',mins>=5?'happy':'calm')}</div>
     <div><h1>Математика с Машкой</h1><p>6 класс · по учебнику Виленкина · по методу Поповой</p></div></header>
