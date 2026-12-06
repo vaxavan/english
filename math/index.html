@@ -143,7 +143,7 @@ pre.colm{font:16px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:6px 0;backgr
 .msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
 @media (max-width:420px){.q .ex{font-size:26px}.d14{margin-left:0}}
 
-.exam{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.exam b{font-size:13px;color:var(--dim);width:100%}.exam button{font:inherit;font-size:14px;background:#f8e7d6;color:#7a4519;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.exam{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.exam b{font-size:16px;color:var(--ink);width:100%}.exam .exn{font-size:13px;color:var(--dim);width:100%;margin-bottom:2px}.exam button{font:inherit;font-size:14px;background:#f8e7d6;color:#7a4519;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
 
 .treew{overflow-x:auto;margin:10px 0}
 .tree{width:100%;height:auto;display:block;margin:0 auto;min-width:260px}
@@ -1140,13 +1140,13 @@ function home(){
         <span class="sdots">${dotsLvl(s.id)}</span>
         <span><span class="s-title">${esc(s.title)}${s.exam?'<span class="badge">к контрольной</span>':''}${x.flag?'<span class="badge warm">освежить</span>':''}</span><span class="s-sub">${esc(s.sub)}</span></span>
         <span class="s-go">${done?'✓':'›'}</span></button>`; }).join('')+`</div>`; }
-  path+=`<h2>Впереди</h2><div class="chips">${Object.values(FUTURE).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+  path+=`<h2>Впереди: этого пока нет</h2><p class="fine">Эти темы будут позже — в учебнике 6 класса или в 7–9 классе. Тренажёров для них пока нет: они появятся, когда ты дойдёшь до этих тем в школе. Они нужны для ВПР и ОГЭ, поэтому на шкалах целей эти задания пока серые.</p><div class="chips">${Object.values(FUTURE).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
   $('#app').innerHTML=`
   <header class="hero"><div class="hero-cat" id="cat">${mashkaSVG('loaf',mins>=5?'happy':'calm')}</div>
     <div><h1>Математика с Машкой</h1><p>6 класс · по учебнику Виленкина · по методу Поповой</p></div></header>
   <div class="bubble"><b>МАШКА</b><span id="say">${esc(greet(mins))}</span></div>
   <button class="go" id="go"><span>▶ Мои 5 минут</span><small>${esc(f.title)} · серия ${Math.min(fs.lvl+1,4)} из 4</small></button>
-  <div class="exam"><b>К контрольной (умножение и деление дробей, задачи):</b>${SK.filter(s=>s.exam).map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('')}</div>
+  <div class="exam"><b>🎯 Готовимся к контрольной в школе</b><span class="exn">Это темы из учебника, которые будут на контрольной: умножение и деление десятичных и обыкновенных дробей, задачи. Нажми на любую — и начнёшь её тренировать.</span>${SK.filter(s=>s.exam).map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('')}</div>
   <div class="today"><span>Сегодня: <b>${mins} мин</b></span><span>Дней подряд: <b>${streak()}</b></span><span class="d14">${dots14()}</span></div>
   <div class="pbtns home"><button class="pb" id="hTh">📖 Вся теория</button><button class="pb" id="hSol">🗂 Мои решения</button><button class="pb" id="hSt">📊 Статистика</button></div>
   <h2>Цели</h2>${goalCard(VPR)}${goalCard(OGE)}
