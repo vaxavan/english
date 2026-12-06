@@ -162,6 +162,52 @@ pre.colm{font:16px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:6px 0;backgr
 .choices{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .opt{font:inherit;font-size:19px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink)}
 .opt.right{border-color:var(--moss);background:#e5efe7}.opt.wrongo{border-color:var(--red);background:#f6dcd5}
+/* кнопки над задачей и на главной */
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px}
+.pbtns.home{margin-top:14px}
+.pb{font:600 14px/1 var(--f-body);background:var(--card);color:var(--moss);border:1.5px solid var(--moss);border-radius:999px;padding:9px 14px;cursor:pointer}
+/* окно поверх занятия: теория, решения, статистика */
+.ovl{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) 16px 40px}
+.ovin{max-width:620px;margin:0 auto}
+.ovtop{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-12px;background:var(--paper);padding:10px 0;z-index:1;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:18px}
+.c{text-align:center}
+/* теория */
+.theory{font-size:16px;line-height:1.6}
+.theory h4{font:400 19px/1.3 var(--f-display);margin:18px 0 6px}
+.theory .pic{margin:6px 0}
+.rule{background:#e5efe7;border-left:4px solid var(--moss);border-radius:10px;padding:10px 12px;margin:10px 0}
+.exm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.exm>b{display:block;font-size:13px;color:var(--dim);margin-bottom:4px;font-weight:600}
+.tt{border-collapse:collapse;margin:8px 0;font-size:15px;width:100%}
+.tt td{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:middle}
+.thd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.thd summary{font:400 18px/1.3 var(--f-display);color:var(--ink)}
+/* решения */
+.sol{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--moss);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.sol.no{border-left-color:var(--red)}
+.sol summary{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;cursor:pointer;list-style:none}
+.sol summary::-webkit-details-marker{display:none}
+.sol .mk{font-weight:700;color:var(--moss)}.sol.no .mk{color:var(--red)}
+.sol .sq{font:400 16px/1.45 var(--f-display)}
+.sol .sq .ex{font-size:18px}.sol .sq .qsub,.sol .sq .prop{font-size:13px}
+.sol .st{grid-column:2;font-size:12px;color:var(--dim)}
+.sol .sa{font-size:15px;margin:8px 0 4px}
+.sumsol{text-align:left;margin:12px 0}
+.sumsol summary{color:var(--moss);font-weight:600;cursor:pointer;margin-bottom:8px}
+/* статистика */
+.tw{overflow-x:auto}
+.st{border-collapse:collapse;font-size:13px;width:100%}
+.st th,.st td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.st th{color:var(--dim);font-weight:600}
+/* черновик */
+.draftw{margin:12px auto 0}
+.dhead{font-size:15px;margin-bottom:6px}
+.dtools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.dtools button{font:600 13px/1 var(--f-body);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 11px;cursor:pointer;color:var(--ink)}
+.dtools button.on{border-color:var(--moss);background:#e5efe7}
+.dpad{height:min(52vh,420px);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background-color:#fffefb;
+  background-image:linear-gradient(#cfe0ea 1px,transparent 1px),linear-gradient(90deg,#cfe0ea 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.dpad canvas{display:block;touch-action:none;cursor:crosshair}
 
 .mk-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.42);animation:mk-blink 5.5s infinite}
 @keyframes mk-blink{0%,93%,100%{transform:scaleY(.42)}96%{transform:scaleY(1.05)}}
@@ -879,6 +925,162 @@ const addTo=(G,no,ids)=>{ const row=G.tasks.find(r=>r[0]===no); ids.forEach(id=>
 addTo(VPR,2,['zapyataya','perevod']); addTo(VPR,13,['zapyataya','perevod']); addTo(VPR,15,['plan','vyraz']); addTo(VPR,16,['plan','vyraz']); addTo(VPR,17,['plan','vyraz']);
 addTo(OGE,6,['zapyataya','perevod']); addTo(OGE,21,['plan','vyraz']); addTo(OGE,14,['plan']);
 
+/* ===== Лёгкий уровень: первые примеры темы и примеры после ошибки ===== */
+const EZ=(id,f)=>{ SK.find(s=>s.id===id).easyGen=f; };
+const TWO=()=>pick(TPL.filter(t=>inner(t).length===2));
+EZ('stolb',()=>{const a=rnd(12,49),b=rnd(2,9);return {q:ex(a,op('×'),b,'=','?'),ans:NUM(a*b),hint:`${a} · ${b} = ${Math.floor(a/10)*10} · ${b} + ${a%10} · ${b} = ${Math.floor(a/10)*10*b} + ${a%10*b} = ${a*b}.`};});
+EZ('del',()=>{const d=rnd(2,5),q=rnd(11,49);return {q:ex(d*q,op(':'),d,'=','?'),ans:NUM(q),hint:`${d*q} : ${d} = ${q}. Проверка: ${q} · ${d} = ${d*q}.`};});
+EZ('dec-add',()=>{const a=D(rnd(11,99),1),b=D(rnd(11,99),1),o=pick(['+','−']);const [x,y]=o==='−'&&a.sub(b).n<0?[b,a]:[a,b];const r=o==='+'?x.add(y):x.sub(y);
+  return {q:ex(num(x),op(o),num(y),'=','?'),ans:NUM(r),hint:`Запятая под запятой: десятые с десятыми, целые с целыми. ${dec(x)} ${o} ${dec(y)} = ${dec(r)}.`};});
+EZ('dec-10',()=>{const x=D(rnd(11,999),pick([1,2])),o=pick(['×',':']),r=o==='×'?x.mul(10):x.div(10);
+  return {q:ex(num(x),op(o),10,'=','?'),ans:NUM(r),hint:`${o==='×'?'Умножить':'Разделить'} на 10 — запятая на один знак ${o==='×'?'вправо':'влево'}: ${dec(r)}.`};});
+EZ('zapyataya',()=>{const A=rnd(2,29),B=rnd(2,9);if(A%10===0)return SK.find(s=>s.id==='zapyataya').easyGen();const a=D(A,1),r=a.mul(B);
+  return {q:`<div class="prop">Без запятой: ${A} · ${B} = ${A*B}</div>`+ex(num(a),op('×'),B,'=','?'),ans:NUM(r),hint:`После запятой только одна цифра (в ${dec(a)}). Значит в ${A*B} отделяем одну цифру справа: <b>${dec(r)}</b>.`};});
+EZ('dec-mul',()=>{const A=rnd(2,49),B=rnd(2,9);if(A%10===0)return SK.find(s=>s.id==='dec-mul').easyGen();const a=D(A,1),r=a.mul(B);
+  return {q:ex(num(a),op('×'),B,'=','?'),ans:NUM(r),hint:`${A} · ${B} = ${A*B}. В ${dec(a)} одна цифра после запятой — отделяем одну: <b>${dec(r)}</b>.`};});
+EZ('dec-div',()=>{const d=rnd(2,5),q=D(rnd(11,49),1),n=q.mul(d);
+  return {q:ex(num(n),op(':'),d,'=','?'),ans:NUM(q),hint:`Делим как обычно, запятую ставим, когда кончилась целая часть: ${dec(n)} : ${d} = ${dec(q)}. Проверка: ${dec(q)} · ${d} = ${dec(n)}.`};});
+EZ('perevod',()=>{const [p,q]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[1,10],[3,10]]),x=new Fr(p,q);
+  return chance(.5)?{q:`Запиши десятичной дробью: ${fh('',p,q)}`,ans:NUM(x),hint:`Доведём знаменатель до 10 или 100: ${fh('',p,q)} = ${fh('',p*(q===4?25:10/q),q===4?100:10)} = <b>${dec(x)}</b>.`}
+    :{q:`Запиши обыкновенной дробью: ${num(x)}`,ans:FRAC(x),hint:`${dec(x)} — читаем «${dec(x).split(',')[1].length===1?'десятых':'сотых'}», потом сокращаем: ${fh('',p,q)}.`};});
+EZ('drob-ot',()=>{let n=rnd(3,5),m=rnd(2,n-1);while(gcd(m,n)>1){n=rnd(3,5);m=rnd(2,n-1);}const k=rnd(2,5),N=n*k;
+  return {q:`Найди ${fh('',m,n)} от ${N}.`,pic:strip(n,m,N,'?'),hint:`${N} : ${n} = ${k} — одна доля. ${k} · ${m} = ${k*m}.`,
+    steps:[{q:`I. Сколько в <b>одной</b> доле? (${N} делим на ${n})`,ans:NUM(k)},{q:`II. А в <b>${m}</b> ${m===1?'доле':'долях'}?`,ans:NUM(k*m)}]};});
+EZ('chislo-po',()=>{const n=pick([3,5]),m=2,k=rnd(2,6),V=m*k;
+  return {q:`${fh('',m,n)} числа — это ${V}. Найди всё число.`,pic:strip(n,m,'?',V),hint:`${m===1?'Одна доля — это '+V:'Одна доля: '+V+' : '+m+' = '+k}. Всего ${n} долей: ${k} · ${n} = ${k*n}.`,
+    steps:[{q:`I. Сколько в <b>одной</b> доле?`,ans:NUM(k)},{q:`II. Сколько во <b>всех ${n}</b> долях?`,ans:NUM(k*n)}]};});
+EZ('sokr',()=>{const q=rnd(3,6);let p=rnd(1,q-1);while(gcd(p,q)>1)p=rnd(1,q-1);return {q:`Сократи: ${fh('',p*2,q*2)}`,ans:FRAC(new Fr(p,q)),hint:`Оба числа чётные — делим на 2: ${fh('',p,q)}.`};});
+EZ('drob-add',()=>{const d=rnd(5,12),x=rnd(1,d-2),y=rnd(1,d-1-x),o=pick(['+','−']);const [a,b]=o==='−'?[x+y,y]:[x,y];const r=o==='+'?new Fr(a+b,d):new Fr(a-b,d);
+  return {q:ex(fh('',a,d),op(o),fh('',b,d),'=','?'),ans:FRAC(r),hint:`Знаменатели одинаковые — ${o==='+'?'складываем':'вычитаем'} только числители: ${a} ${o} ${b} = ${o==='+'?a+b:a-b}. Знаменатель ${d} остаётся. Потом сокращаем: ${fx(r)}.`};});
+EZ('drob-mul',()=>{const d=rnd(3,9),n=rnd(1,d-1),k=rnd(2,5),r=new Fr(n*k,d);
+  return {q:ex(fh('',n,d),op('×'),k,'=','?'),ans:FRAC(r),hint:`Дробь на число: числитель умножаем на ${k}, знаменатель не трогаем: ${fh('',n*k,d)} = ${fx(r)}.`};});
+EZ('raspr',()=>{const q=rnd(5,11),p1=rnd(1,q-2),p2=rnd(1,q-1-p1),c=new Fr(p1+p2,q);
+  return {q:`Упрости: ${fh('',p1,q)}<i>x</i> + ${fh('',p2,q)}<i>x</i> = ? · <i>x</i>`,ans:FRAC(c),hint:`Как «${p1} яблока + ${p2} яблока»: (${fh('',p1,q)} + ${fh('',p2,q)})<i>x</i> = ${fx(c)}<i>x</i>.`};});
+EZ('drob-div',()=>{const d=rnd(3,9),k=rnd(2,4),n=k*rnd(1,Math.floor((d-1)/k)||1);const a=new Fr(n,d),r=a.div(k);
+  return {q:ex(fh('',n,d),op(':'),k,'=','?'),ans:FRAC(r),hint:`${fh('',n,d)} : ${k} = ${fh('',n,d)} · ${fh('',1,k)} = ${fx(r)}.`};});
+EZ('proc',()=>{const p=pick([10,50,25]),N=rnd(2,20)*20;return {q:`Найди ${p}% от ${N}.`,ans:NUM(N*p/100),hint:`${p}% — это ${p===10?'десятая часть':p===50?'половина':'четверть'}: ${N} : ${100/p} = ${N*p/100}.`};});
+EZ('plan',()=>{const t=TWO(),d=genTree(t);return {q:t.text(d,true),tree:{t,d,mode:'build',words:true,compute:'none'},hint:planHTML(t,d)};});
+EZ('raz',()=>{const t=TWO(),d=genTree(t);return {q:t.text(d,false),tree:{t,d,mode:'given',words:false,compute:'steps'},hint:planHTML(t,d)+`Ответ: <b>${fx(val(t,d,t.root))}</b>.`};});
+
+/* ===== Теория: коротко, по Поповой — картинка или пример → правило → образец ===== */
+const RULE=s=>`<div class="rule">${s}</div>`;
+const EXM=(t,s)=>`<div class="exm"><b>${t}</b><div>${s}</div></div>`;
+const COL=s=>`<pre class="colm">${s}</pre>`;
+const TH={
+znak:`<p>Четыре действия, и у каждого есть «пара» — обратное действие:</p>
+<table class="tt"><tr><td>${op('+')} сложение</td><td>↔</td><td>${op('−')} вычитание</td></tr><tr><td>${op('×')} умножение</td><td>↔</td><td>${op(':')} деление</td></tr></table>
+${RULE('Перед тем как считать, <b>прочитай знак вслух</b>: «плюс», «минус», «умножить», «разделить». Так руки не перепутают действие.')}
+${EXM('Пара:','7 · 8 = 56, значит 56 : 8 = 7 и 56 : 7 = 8.<br>25 + 17 = 42, значит 42 − 17 = 25.')}`,
+tabl:`${RULE('Таблицу надо знать «от зубов»: ответ вспоминается, а не считается.')}
+<p>Если забыла — иди от соседнего, которое помнишь:</p>${EXM('Пример:','7 · 8 = 7 · 7 + 7 = 49 + 7 = <b>56</b><br>9 · 6 = 10 · 6 − 6 = 60 − 6 = <b>54</b>')}
+<p>Деление — та же таблица наоборот: 56 : 8 = ? — «на что умножить 8, чтобы получить 56?» — на 7.</p>`,
+stolb:`<p>Умножаем столбиком справа налево, каждую цифру второго числа — отдельной строчкой.</p>
+${EXM('347 · 26:',COL(`    347
+  ×  26
+  ─────
+   2082   ← 347 · 6
+  694     ← 347 · 2, сдвиг на клетку влево
+  ─────
+   9022`))}
+${RULE('Внутри столбика тоже есть сложение: строчки в конце <b>складываем</b>. Умножаем — только пока идём по цифрам.')}
+<p>Прикидка: 347 · 26 ≈ 350 · 25 = 8750 — ответ около 9000, всё сходится.</p>`,
+del:`<p>Делим уголком слева направо: берём столько цифр, чтобы делилось.</p>
+${EXM('1716 : 4:',`17 : 4 = 4 (16), остаток 1 → сносим 1 → 11 : 4 = 2 (8), остаток 3 → сносим 6 → 36 : 4 = 9.<br>Ответ: <b>429</b>.`)}
+${RULE('Проверка — умножением: 429 · 4 = 1716. Сошлось — значит верно.')}`,
+xfind:`<p>Неизвестное находим обратным действием:</p>
+<table class="tt">
+<tr><td>x + 15 = 40</td><td>слагаемое = сумма − другое</td><td>x = 40 − 15 = 25</td></tr>
+<tr><td>x − 8 = 30</td><td>уменьшаемое = разность + вычитаемое</td><td>x = 30 + 8 = 38</td></tr>
+<tr><td>50 − x = 12</td><td>вычитаемое = уменьшаемое − разность</td><td>x = 50 − 12 = 38</td></tr>
+<tr><td>x · 7 = 56</td><td>множитель = произведение : другой</td><td>x = 56 : 7 = 8</td></tr>
+<tr><td>x : 6 = 9</td><td>делимое = частное · делитель</td><td>x = 9 · 6 = 54</td></tr>
+<tr><td>72 : x = 8</td><td>делитель = делимое : частное</td><td>x = 72 : 8 = 9</td></tr></table>
+${RULE('Нашла x — <b>подставь</b> в равенство. Верное равенство — значит ответ правильный.')}`,
+'dec-add':`${RULE('Пишем столбиком так, чтобы <b>запятая стояла под запятой</b>. Пустые места справа заполняем нулями.')}
+${EXM('12,4 − 3,75:',COL(`  12,40
+−  3,75
+  ─────
+   8,65`))}
+<p>Запятую в ответе ставим под запятыми.</p>`,
+'dec-10':`<p>Умножить на 10, 100, 1000 — запятая едет <b>вправо</b> на столько знаков, сколько нулей. Разделить — <b>влево</b>.</p>
+${EXM('Примеры:','3,47 · 100 = 347<br>3,47 : 10 = 0,347<br>5,2 · 1000 = 5200 (не хватило цифр — дописали нули)')}
+${RULE('Умножить на 0,1 — то же, что разделить на 10. Разделить на 0,1 — то же, что умножить на 10.')}`,
+zapyataya:`<h4>Умножение</h4>
+${RULE('1) Умножаем, <b>не глядя на запятые</b>.<br>2) Считаем, сколько цифр после запятой в <b>обоих</b> множителях вместе.<br>3) Столько цифр отделяем запятой справа.')}
+${EXM('2,73 · 0,4:','273 · 4 = 1092. После запятой: 2 + 1 = 3 цифры. Отделяем 3 справа: <b>1,092</b>.')}
+${EXM('0,3 · 0,2:','3 · 2 = 6. После запятой 1 + 1 = 2 цифры, а у нас одна — дописываем ноль впереди: <b>0,06</b>.')}
+<h4>Деление на десятичную</h4>
+${RULE('Делитель делаем целым: переносим запятую вправо. <b>В делимом переносим на столько же.</b>')}
+${EXM('1,44 : 0,12:','В 0,12 два знака → 12. В 1,44 тоже на два → 144. 144 : 12 = <b>12</b>.')}
+${EXM('6 : 0,15:','0,15 → 15 (на два). 6 → 600 (дописали нули). 600 : 15 = <b>40</b>.')}`,
+'dec-mul':`${RULE('Умножаем как целые, потом отделяем запятой столько цифр, сколько их после запятой в обоих множителях вместе.')}
+${EXM('3,6 · 2,5:','36 · 25 = 900. Знаков после запятой: 1 + 1 = 2 → 9,00 = <b>9</b>.')}
+<p><b>Прикидка</b> спасает от ошибки с запятой: 3,6 · 2,5 — это примерно 4 · 2 = 8. Ответ 9 похож, а 0,9 или 90 — нет.</p>`,
+'dec-div':`<h4>На натуральное число</h4>
+${RULE('Делим как обычно. Когда закончилась целая часть делимого — ставим запятую в ответе.')}
+${EXM('9,6 : 4:','9 : 4 = 2 (остаток 1) → ставим запятую → 16 : 4 = 4. Ответ: <b>2,4</b>.')}
+<h4>На десятичную дробь</h4>
+${RULE('Сначала делитель делаем целым — запятую вправо в делителе и <b>на столько же</b> в делимом.')}
+${EXM('2,16 : 0,4:','0,4 → 4, 2,16 → 21,6. 21,6 : 4 = <b>5,4</b>.')}
+<p>Проверка умножением: 5,4 · 0,4 = 2,16 ✓</p>`,
+perevod:`<h4>Десятичная → обыкновенная</h4>
+<p>Читаем вслух: 0,75 — «семьдесят пять <b>сотых</b>» → ${fh('',75,100)} = ${fh('',3,4)} (сократили на 25).</p>
+<h4>Обыкновенная → десятичная</h4>
+<p>Доводим знаменатель до 10, 100, 1000: ${fh('',3,5)} = ${fh('',6,10)} = 0,6. Или делим: 3 : 8 = 0,375.</p>
+<table class="tt"><tr><td>${fh('',1,2)} = 0,5</td><td>${fh('',1,4)} = 0,25</td><td>${fh('',3,4)} = 0,75</td></tr><tr><td>${fh('',1,5)} = 0,2</td><td>${fh('',1,8)} = 0,125</td><td>${fh('',1,10)} = 0,1</td></tr></table>
+<h4>Как удобнее в задаче?</h4>
+${RULE('Если в знаменателе (после сокращения) только 2 и 5 — можно и так, и так. Если есть 3, 7, 9, 11… — <b>десятичную переводим в обыкновенную</b>: ведь 1/3 = 0,3333… — без конца.')}
+${EXM('0,4 · '+fh('',5,7)+':','0,4 = '+fh('',2,5)+' → '+fh('',2,5)+' · '+fh('',5,7)+' = '+fh('',2,7)+'.')}`,
+dolya:`${strip(4,1,'20','?')}
+<p>Полоска — это целое, 20. Её разрезали на 4 <b>равные</b> доли. Одна доля — ${fh('',1,4)} от 20.</p>
+${RULE('Чтобы найти одну долю, целое делим на число долей: 20 : 4 = <b>5</b>.')}`,
+'drob-ot':`${strip(4,3,'20','?')}
+<p>«${fh('',3,4)} от 20»: целое 20 делим на 4 доли и берём 3 из них.</p>
+${EXM('Шаг за шагом:','1) Одна доля: 20 : 4 = 5.<br>2) Три доли: 5 · 3 = <b>15</b>.')}
+${RULE('Коротко: <b>«от» — значит умножить</b>: 20 · '+fh('',3,4)+' = 15.')}
+<p>Урожай: «за вторую неделю — ${fh('',3,4)} того, что за первую» — значит первую неделю умножаем на ${fh('',3,4)}.</p>`,
+'chislo-po':`${strip(4,3,'?','15')}
+<p>«${fh('',3,4)} числа — это 15». Знаем 3 доли, а нужно целое — все 4 доли.</p>
+${EXM('Шаг за шагом:','1) Одна доля: 15 : 3 = 5.<br>2) Все 4 доли: 5 · 4 = <b>20</b>.')}
+${RULE('Коротко: число по его дроби — <b>разделить</b> на дробь: 15 : '+fh('',3,4)+' = 20.')}
+<p>Проверка: ${fh('',3,4)} от 20 = 15 ✓</p>`,
+sokr:`${RULE('Сократить — разделить числитель и знаменатель на одно и то же число. Дробь от этого не меняется.')}
+${EXM('Пример:',fh('',12,18)+' — оба делятся на 6 → '+fh('',2,3)+'.')}
+<p><b>Целая часть:</b> если числитель больше знаменателя — делим с остатком.</p>
+${EXM('Пример:',fh('',23,7)+': 23 : 7 = 3 (остаток 2) → '+fh(3,2,7)+'.')}`,
+'drob-add':`${RULE('Складывать и вычитать можно только доли <b>одного размера</b> — приводим к общему знаменателю.')}
+${EXM(fh('',1,4)+' + '+fh('',1,6)+':','Общий знаменатель 12: '+fh('',3,12)+' + '+fh('',2,12)+' = '+fh('',5,12)+'.')}
+${EXM('Смешанные: '+fh(5,1,4)+' − '+fh(2,3,4)+':','Дробей не хватает (1/4 меньше 3/4) — занимаем единицу: '+fh(4,5,4)+' − '+fh(2,3,4)+' = '+fh(2,2,4)+' = '+fh(2,1,2)+'.')}
+<p>В конце — сократи и выдели целую часть.</p>`,
+'drob-mul':`${RULE('1) Смешанные числа — в неправильные дроби.<br>2) Сокращаем крест-накрест.<br>3) Числитель на числитель, знаменатель на знаменатель.<br>4) Выделяем целую часть.')}
+${EXM(fh(2,2,3)+' · '+fh(1,1,8)+':',fh('',8,3)+' · '+fh('',9,8)+' → 8 и 8 сокращаются, 9 и 3 — на 3 → '+fh('',1,1)+' · '+fh('',3,1)+' = <b>3</b>.')}
+${EXM('С натуральным: '+fh(8,4,15)+' · 2:','Можно по частям: 8 · 2 + '+fh('',4,15)+' · 2 = 16 + '+fh('',8,15)+' = '+fh(16,8,15)+'.')}`,
+raspr:`<p>Если буква одна и та же, её можно вынести за скобку — как «3 яблока + 2 яблока = 5 яблок».</p>
+${RULE('a · x + b · x = (a + b) · x')}
+${EXM('Как в 2.399: '+fh('',4,7)+'x + '+fh('',5,14)+'x при x = '+fh(5,1,4),'1) ('+fh('',4,7)+' + '+fh('',5,14)+')x = ('+fh('',8,14)+' + '+fh('',5,14)+')x = '+fh('',13,14)+'x.<br>2) '+fh('',13,14)+' · '+fh(5,1,4)+' = '+fh('',13,14)+' · '+fh('',21,4)+' = '+fh('',39,8)+' = <b>'+fh(4,7,8)+'</b>.')}
+<p>Сначала упростить, потом подставить — так считать в несколько раз меньше.</p>`,
+'drob-div':`${RULE('Разделить на дробь — умножить на <b>обратную</b> (перевернуть делитель).')}
+${EXM(fh('',3,4)+' : '+fh('',2,5)+':',fh('',3,4)+' · '+fh('',5,2)+' = '+fh('',15,8)+' = '+fh(1,7,8)+'.')}
+${EXM('Смешанные: '+fh(2,1,4)+' : '+fh(1,1,2)+':',fh('',9,4)+' : '+fh('',3,2)+' = '+fh('',9,4)+' · '+fh('',2,3)+' = '+fh('',3,2)+' = '+fh(1,1,2)+'.')}`,
+proc:`${RULE('1% — это одна сотая: '+fh('',1,100)+'. 100% — всё целое.')}
+${EXM('25% от 80:','25% = '+fh('',25,100)+' = '+fh('',1,4)+'. 80 : 4 = <b>20</b>.')}
+${EXM('20% числа = 14:','1% = 14 : 20 = 0,7. 100% = 0,7 · 100 = <b>70</b>.')}
+${EXM('Сколько % составляет 12 от 48:','12 : 48 = 0,25 = <b>25%</b>.')}`,
+plan:`<p>Попова учила так: не хвататься за числа, а сначала понять, <b>что нужно знать</b>.</p>
+${RULE('1) Можно ли сразу ответить на вопрос? — Нет.<br>2) Какие <b>два</b> числа нужно знать, чтобы ответить?<br>3) Известны ли они? Если нет — это новый «?», спрашиваем про него то же самое.')}
+<p>Так получается дерево: сверху вопрос, внизу — то, что дано. Считаем снизу вверх: I, II, III — это и есть план.</p>
+${EXM('Пример:','«Первая упаковка весит 3 кг, вторая — в 2 раза больше. Сколько весят обе?»<br>? обе = 1-я + 2-я. 1-я известна, 2-я — нет. ? 2-я = 1-я · 2.<br>План: I. 3 · 2 = 6. II. 3 + 6 = 9 кг.')}
+<p>В этой теме числа спрятаны — думаем только о плане.</p>`,
+vyraz:`${RULE('Выражение — это весь план, записанный одной строчкой.')}
+<table class="tt"><tr><td>«в … раз больше»</td><td>${op('×')}</td></tr><tr><td>«в … раз меньше»</td><td>${op(':')}</td></tr><tr><td>«на … больше»</td><td>${op('+')}</td></tr><tr><td>«на … меньше», «осталось»</td><td>${op('−')}</td></tr><tr><td>«… от числа»</td><td>${op('×')}</td></tr><tr><td>«… числа равны …»</td><td>${op(':')}</td></tr></table>
+<p>Читай выражение вслух как историю: «3 умножить на 2 — это вторая упаковка, плюс 3 — обе».</p>`,
+raz:`<p>Задачи из учебника решаем по дереву (см. «План задачи»): вопрос → что нужно знать → что дано.</p>
+<table class="tt"><tr><td>«в 2½ раза больше»</td><td>умножить на 2½</td></tr><tr><td>«на 1¾ больше»</td><td>прибавить 1¾</td></tr><tr><td>«¾ того, что…»</td><td>умножить на ¾</td></tr><tr><td>«0,4 оставшейся»</td><td>сначала найти остаток, потом · 0,4</td></tr></table>
+${RULE('Не путай «в» и «на»: <b>в</b> раз — умножаем, <b>на</b> столько — прибавляем.')}
+<p>В начале дерево нарисовано за тебя. Потом ты строишь его сама.</p>`
+};
+const theoryOf=id=>TH[id]||'<p>Теория скоро появится.</p>';
+
 /* ===== Хранилище: всё в этом браузере ===== */
 const KEY='math-v1';
 let ST; try{ ST=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
@@ -946,6 +1148,7 @@ function home(){
   <button class="go" id="go"><span>▶ Мои 5 минут</span><small>${esc(f.title)} · серия ${Math.min(fs.lvl+1,4)} из 4</small></button>
   <div class="exam"><b>К контрольной (умножение и деление дробей, задачи):</b>${SK.filter(s=>s.exam).map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('')}</div>
   <div class="today"><span>Сегодня: <b>${mins} мин</b></span><span>Дней подряд: <b>${streak()}</b></span><span class="d14">${dots14()}</span></div>
+  <div class="pbtns home"><button class="pb" id="hTh">📖 Вся теория</button><button class="pb" id="hSol">🗂 Мои решения</button><button class="pb" id="hSt">📊 Статистика</button></div>
   <h2>Цели</h2>${goalCard(VPR)}${goalCard(OGE)}
   <h2 class="pathh">Путь</h2><p class="fine">Нажми на тему, чтобы заниматься ей. Четыре точки — четыре серии по 10 примеров. Серия засчитывается, если ошибок не больше одной. В четвёртой серии надо ещё и успеть: примеры должны «отскакивать от зубов».</p>
   ${path}
@@ -953,6 +1156,7 @@ function home(){
   <p><button class="link" id="bkSave">Отправить маме копию прогресса</button> · <button class="link" id="bkLoad">Восстановить из файла</button><input type="file" id="bkFile" accept=".json,application/json" hidden></p>
   <p id="bkMsg"></p></div>`;
   $('#go').onclick=()=>startSession(f.id);
+  $('#hTh').onclick=allTheory; $('#hSol').onclick=()=>openSols(ST.hist||[],'Все мои решения'); $('#hSt').onclick=stats;
   document.querySelectorAll('.skill,.exam button').forEach(b=>b.onclick=()=>{ ST.focus=b.dataset.id; save(); startSession(b.dataset.id); });
   $('#cat').onclick=()=>{ purr(); $('#say').textContent=pick(['Мрр. Пять минут — и я спокойна.','Одна тема, много раз — пока не станет легко.','Ошиблась — не страшно. Посмотри «почему» и дальше.','Я слежу за запятыми. Мяу.']); };
   backupUI();
@@ -967,15 +1171,50 @@ function greet(m){
 /* ===== Занятие ===== */
 let SES=null;
 function startSession(id){
-  SES={warm:dueIds().filter(x=>x!==id).sort(()=>Math.random()-.5).slice(0,3),id,start:Date.now(),end:Date.now()+5*60*1000,n:0,ok:0,before:{vpr:goal(VPR),oge:goal(OGE)},lvlBefore:skS(id).lvl,msgs:[],over:false,gst:{}};
+  SES={warm:dueIds().filter(x=>x!==id).sort(()=>Math.random()-.5).slice(0,3),id,start:Date.now(),end:Date.now()+5*60*1000,n:0,ok:0,before:{vpr:goal(VPR),oge:goal(OGE)},lvlBefore:skS(id).lvl,msgs:[],over:false,gst:{},ease:0,list:[]};
   document.body.classList.add('playing');
   $('#player').hidden=false;
   $('#player').innerHTML=`<div class="ptop"><button class="link" id="quit">← Закончить</button><span class="ptitle">${esc(byId[id].title)}</span><span class="clock" id="clock">5:00</span></div>
   <div class="tbar"><i id="tfill"></i></div>
   <div class="series"><span id="slabel"></span><span class="cells" id="cells"></span></div>
-  <div class="card" id="card"></div>`;
+  <div class="pbtns"><button class="pb" id="thBtn">📖 Теория</button><button class="pb" id="solBtn">🗂 Мои решения <span id="solN"></span></button></div>
+  <div class="card" id="card"></div>
+  <div class="draftw"><div class="dhead"><b>Черновик</b> <span class="fine">пиши пальцем или мышкой</span></div><div id="draft"></div></div>
+  <div id="ovl" class="ovl" hidden></div>`;
   $('#quit').onclick=()=>finish(true);
-  SES.tick=setInterval(tick,500); tick(); next();
+  $('#thBtn').onclick=()=>openTheory(id);
+  $('#solBtn').onclick=()=>openSols(SES.list,'Решения этого занятия');
+  SES.draft=makeDraft($('#draft'));
+  const go=()=>{ SES.start=Date.now(); SES.end=Date.now()+5*60*1000; SES.tick=setInterval(tick,500); tick(); next(); };
+  if(!ST.th) ST.th={};
+  if(!ST.th[id]&&TH[id]){ ST.th[id]=1; save(); openTheory(id,go,true); } else go();
+}
+/* ===== Окна: теория, решения ===== */
+function openOvl(html,onClose){
+  const o=$('#ovl')||(()=>{const d=document.createElement('div');d.id='ovl';d.className='ovl';document.body.appendChild(d);return d;})();
+  const paused=SES&&SES.tick?Date.now():0;
+  o.hidden=false; o.innerHTML=`<div class="ovin">${html}</div>`; o.scrollTop=0;
+  o.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ o.hidden=true; o.innerHTML=''; if(paused&&SES) SES.end+=Date.now()-paused; if(onClose) onClose(); });
+}
+function openTheory(id,onClose,first){
+  const sk=byId[id];
+  openOvl(`<div class="ovtop"><b>📖 ${esc(sk.title)}</b><button class="link" data-close>${first?'':'← к задачам'}</button></div>
+    <div class="theory">${theoryOf(id)}</div>
+    <div class="row c"><button class="btn" data-close>${first?'Понятно — к задачам':'← Вернуться к задачам'}</button></div>
+    <p class="fine c">К теории можно вернуться в любой момент — кнопка «📖 Теория» над задачей.</p>`,onClose);
+}
+function solItem(e){
+  const sk=byId[e.s]; const tm=new Date(e.t);
+  return `<details class="sol ${e.ok?'ok':'no'}"><summary><span class="mk">${e.ok?'✓':'✗'}</span><span class="sq">${e.q}</span><span class="st">${esc(sk?sk.title:e.s)} · ${String(tm.getHours()).padStart(2,'0')}:${String(tm.getMinutes()).padStart(2,'0')} · ${Math.round(e.ms/1000)} с</span></summary>
+    <div class="sa">Твой ответ: <b>${esc(e.a||'—')}</b><br>Правильно: <b>${e.r}</b></div><div class="why">${e.h||''}</div></details>`;
+}
+function openSols(list,title){
+  const items=[...list].reverse();
+  openOvl(`<div class="ovtop"><b>🗂 ${esc(title)}</b><button class="link" data-close>Закрыть</button></div>
+    ${items.length?items.map(solItem).join(''):'<p class="dim">Пока пусто. Реши пример — и он появится здесь.</p>'}
+    ${list!==ST.hist?`<p><button class="link" id="allSol">Все мои решения за всё время</button></p>`:''}
+    <div class="row c"><button class="btn" data-close>Закрыть</button></div>`);
+  const b=document.getElementById('allSol'); if(b) b.onclick=()=>openSols(ST.hist||[],'Все мои решения');
 }
 function tick(){
   const left=Math.max(0,SES.end-Date.now()); const m=Math.floor(left/60000), s=Math.floor(left%60000/1000);
@@ -995,8 +1234,14 @@ function next(){
   if(SES.warm.length){ sid=SES.warm.shift(); review='warm'; }
   else if(SES.n%6===5&&pool.length){ sid=pick(pool); review=true; }   // спиральное повторение: каждый 6-й пример — из пройденной темы
   const sk=byId[sid], x=skS(sid);
-  const p=sk.gen(Math.min(x.lvl,3),SES.gst[sid]||(SES.gst[sid]={}));
-  SES.p={...p,sid,review,t0:Date.now(),wrong:false,step:0};
+  let L=Math.min(x.lvl,3);
+  if(!review){ if(x.lvl===0&&x.cur.length<4) L=-1;            // первые примеры темы — самые лёгкие
+    if(SES.ease>0){ L=Math.max(-1,L-1); SES.ease--; } }       // после ошибки — два примера попроще
+  if(L<0&&!sk.easyGen) L=0;
+  const st=SES.gst[sid]||(SES.gst[sid]={}), p=L<0?sk.easyGen(st):sk.gen(L,st);
+  SES.p={...p,sid,review,L,t0:Date.now(),wrong:false,step:0,answers:[]};
+  if(SES.draft) SES.draft.clear();
+  $('#solN').textContent=SES.list.length?`(${SES.list.length})`:'';
   const card=$('#card');
   card.innerHTML=`${review?`<div class="rev">${review==='warm'?'Разминка · пора повторить':'Повторение'}: ${esc(sk.title)}</div>`:''}
     <div class="q">${p.q}</div>${p.pic?`<div class="picw">${p.pic}</div>`:''}${p.plan||''}
@@ -1025,6 +1270,7 @@ function check(){
   if(a.kind==='num'){ got=parseNum($('#a0').value); }
   else { const r=parseFrac($('#a0').value,$('#a1').value,$('#a2').value); if(r){got=r.val;form=r.form;} }
   if(!got){ $('#fb').innerHTML='<span class="warn">Впиши число. Десятичную — через запятую.</span>'; return; }
+  p.answers.push(a.kind==='num'?$('#a0').value.trim():[$('#a0').value.trim(),$('#a1').value.trim()&&($('#a1').value.trim()+'/'+$('#a2').value.trim())].filter(Boolean).join(' '));
   if(got.eq(a.val)&&a.kind==='frac'&&a.strict&&form!=='ok'){
     $('#fb').innerHTML=`<span class="warn">Значение верное, но ${form==='unreduced'?'дробь можно <b>сократить</b>':'надо <b>выделить целую часть</b>'}. Допиши — это не ошибка.</span>`; return; }
   if(got.eq(a.val)){
@@ -1032,7 +1278,7 @@ function check(){
     return done(true);
   }
   // ошибка: показываем «почему» и правильный ответ
-  p.wrong=true;
+  p.wrong=true; SES.ease=2;
   $('#inp').querySelectorAll('input,button').forEach(e=>e.disabled=true);
   $('#fb').innerHTML=`<div class="bad"><b>Не так.</b> Правильно: ${fx(a.val)}${!a.val.isInt&&a.val.decimalOk?` <span class="dim">= ${dec(a.val)}</span>`:''}</div><div class="why"><b>Почему:</b> ${p.hint}</div>
     <button class="btn" id="nx">${p.steps&&p.step<p.steps.length-1?'Дальше по плану':'Следующий пример'}</button>`;
@@ -1041,7 +1287,8 @@ function check(){
 }
 function done(ok){
   const p=SES.p, ms=Date.now()-p.t0, x=skS(p.sid), d=dayS(), sk=byId[p.sid];
-  ok=ok&&!p.wrong; SES.n++; if(ok) SES.ok++; d.n++; if(ok) d.ok++; x.done++; if(ok) x.ok++;
+  ok=ok&&!p.wrong; SES.n++;
+  record(p,ok,ms); if(ok) SES.ok++; d.n++; if(ok) d.ok++; x.done++; if(ok) x.ok++;
   if(p.review){ if(!ok){ x.flag=true; x.iv=0; x.due=addDays(1); } else { x.flag=false; x.iv=Math.min((x.iv||0)+1,IV.length-1); x.due=addDays(IV[x.iv]); } }
   else {
     x.cur.push(ok); x.times.push(ms); if(x.times.length>10) x.times.shift();
@@ -1061,8 +1308,23 @@ function done(ok){
   else next();
   if(!p.review) drawSeries();
 }
+/* ===== Журнал: всё, что решено, — для «Моих решений» и статистики ===== */
+function rightOf(p){
+  if(p.choice) return p.choice.opts[p.choice.right];
+  if(p.tree) return fx(val(p.tree.t,p.tree.d,p.tree.t.root));
+  if(p.steps) return p.steps.map(s=>fx(s.ans.val)).join(' → ');
+  return fx(p.ans.val)+(!p.ans.val.isInt&&p.ans.val.decimalOk?' = '+dec(p.ans.val):'');
+}
+const plainH=h=>String(h).replace(/<span class="fr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,' $1/$2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+function record(p,ok,ms){
+  const r=rightOf(p), e={t:Date.now(),s:p.sid,L:p.L,ok,ms,rev:!!p.review,q:p.q,a:p.answers.join(' | '),r,h:p.hint};
+  SES.list.push(e);
+  (ST.hist||(ST.hist=[])).push(e); if(ST.hist.length>200) ST.hist.splice(0,ST.hist.length-200);
+  (ST.log||(ST.log=[])).push({t:e.t,s:e.s,L:e.L,ok:ok?1:0,ms,rev:e.rev?1:0,a:e.a,r:plainH(r),q:plainH(p.q).slice(0,160)});
+  if(ST.log.length>6000) ST.log.splice(0,ST.log.length-6000);
+}
 function finish(early){
-  clearInterval(SES.tick);
+  clearInterval(SES.tick); if(!SES.end) SES.end=Date.now();
   const d=dayS(); d.s+=Math.round(Math.min(Date.now(),SES.end+120000)-SES.start)/1000; save();
   const x=skS(SES.id), sk=byId[SES.id];
   const mood=SES.n&&SES.ok/SES.n>=.8?'happy':'calm';
@@ -1071,6 +1333,7 @@ function finish(early){
     <h2 class="rh">${SES.n?`${SES.ok} из ${SES.n} верно`:'Сегодня без примеров'}</h2>
     <p class="dim">${esc(sk.title)} · ${x.lvl>=4?'тема освоена':`серия ${Math.min(x.lvl+1,4)} из 4, в ней уже ${x.cur.length} из 10`}</p>
     ${SES.msgs.map(m=>`<p class="msg">${esc(m)}</p>`).join('')}
+    ${SES.list.length?`<details class="sumsol"><summary>Посмотреть все решения этого занятия (${SES.list.length})</summary>${[...SES.list].reverse().map(solItem).join('')}</details>`:''}
     <h2>Шаг к цели</h2>${goalCard(VPR,SES.before.vpr)}${goalCard(OGE,SES.before.oge)}
     <div class="row c"><button class="btn" id="more">Ещё 5 минут</button><button class="btn ghost" id="home">На главную</button></div></div>`;
   $('#more').onclick=()=>startSession(SES.id);
@@ -1082,7 +1345,7 @@ function askChoice(){
   const p=SES.p, c=p.choice, idx=c.opts.map((_,i)=>i).sort(()=>Math.random()-.5);
   $('#inp').innerHTML=`<div class="choices">${idx.map(i=>`<button class="opt" data-i="${i}">${c.opts[i]}</button>`).join('')}</div>`;
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.i; document.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.i===c.right)o.classList.add('right');});
+    const i=+b.dataset.i; p.answers.push(plainH(c.opts[i])); document.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.i===c.right)o.classList.add('right');});
     if(i===c.right) return done(true);
     b.classList.add('wrongo'); p.wrong=true;
     $('#fb').innerHTML=`<div class="why"><b>Почему:</b> ${p.hint}</div><button class="btn" id="nx">Следующий пример</button>`;
@@ -1126,7 +1389,7 @@ function runTree(){
     if(sel.length<2||!opS){ $('#fb').innerHTML='<span class="warn">Выбери два числа и действие.</span>'; return; }
     const same=sel.length===2&&[...sel].sort().join()===[...x.k].sort().join();
     if(same&&opS===x.op){ if((x.op==='−'||x.op===':')&&sel[0]!==x.k[0]){ draw(`<span class="warn">Числа и действие верные, но порядок важен: ${x.op==='−'?'из чего вычитаем?':'что делим?'} Нажми их по порядку.</span>`); sel=[]; return; } return accept(cur,false); }
-    tries++; p.wrong=true;
+    tries++; p.wrong=true; p.answers.push('дерево: «'+x.s+'» = '+sel.map(k=>t.n[k].s).join(' '+opS+' '));
     if(tries>=2) return accept(cur,true);
     draw(`<span class="warn">${same?'Числа верные, а действие подумай ещё.':'Не совсем. Спроси себя: что нужно знать, чтобы найти «'+esc(x.l)+'»?'}</span>`);
   };
@@ -1138,6 +1401,58 @@ function afterTree(){
   if(compute==='steps'){ p.steps=ord.map((id,i)=>({q:`${ROMAN[i]}. ${esc(t.n[id].l)}?`,ans:FRAC(val(t,d,id),false)})); p.step=0; }
   else p.ans=FRAC(val(t,d,t.root),false);
   askStep();
+}
+
+/* ===== Вся теория и статистика ===== */
+function allTheory(){
+  let h=`<div class="ovtop"><b>📖 Вся теория</b><button class="link" data-close>Закрыть</button></div>`;
+  for(const [g,gt] of Object.entries(GROUPS)){ h+=`<h2>${gt}</h2>`+SK.filter(s=>s.g===g&&TH[s.id]).map(s=>`<details class="thd"><summary>${esc(s.title)}</summary><div class="theory">${theoryOf(s.id)}</div></details>`).join(''); }
+  openOvl(h+`<div class="row c"><button class="btn" data-close>Закрыть</button></div>`);
+}
+function stats(){
+  const L=ST.log||[], rows=SK.map(s=>{ const e=L.filter(x=>x.s===s.id); if(!e.length) return '';
+    const ok=e.filter(x=>x.ok).length, t=[...e.map(x=>x.ms)].sort((a,b)=>a-b), med=t[Math.floor(t.length/2)]/1000;
+    const last10=e.slice(-10), ok10=last10.filter(x=>x.ok).length;
+    return `<tr><td>${esc(s.title)}</td><td>${e.length}</td><td>${Math.round(ok/e.length*100)}%</td><td>${ok10}/${last10.length}</td><td>${med.toFixed(1).replace('.',',')} с</td><td>${'●'.repeat(Math.min(4,(ST.sk[s.id]||{}).lvl||0))}${'○'.repeat(4-Math.min(4,(ST.sk[s.id]||{}).lvl||0))}</td></tr>`; }).join('');
+  const days=Object.entries(ST.days).sort().slice(-14).map(([k,v])=>`<tr><td>${k.slice(5).split('-').reverse().join('.')}</td><td>${Math.round(v.s/60)} мин</td><td>${v.n}</td><td>${v.n?Math.round(v.ok/v.n*100):0}%</td></tr>`).join('');
+  const errs=(ST.hist||[]).filter(e=>!e.ok).slice(-8).reverse();
+  openOvl(`<div class="ovtop"><b>📊 Статистика</b><button class="link" data-close>Закрыть</button></div>
+    <p>Всего решено: <b>${L.length}</b>, верно: <b>${L.filter(x=>x.ok).length}</b>.</p>
+    <h2>По темам</h2>${rows?`<div class="tw"><table class="st"><tr><th>Тема</th><th>Решено</th><th>Верно</th><th>Последние 10</th><th>Обычно на пример</th><th>Серии</th></tr>${rows}</table></div>`:'<p class="dim">Пока нет данных.</p>'}
+    <h2>По дням</h2>${days?`<div class="tw"><table class="st"><tr><th>День</th><th>Время</th><th>Примеров</th><th>Верно</th></tr>${days}</table></div>`:'<p class="dim">Пока нет данных.</p>'}
+    ${errs.length?`<h2>Последние ошибки</h2>${errs.map(solItem).join('')}`:''}
+    <div class="row c"><button class="btn" id="csv">Скачать таблицу для анализа</button><button class="btn ghost" data-close>Закрыть</button></div>
+    <p class="fine c">Таблица (CSV) открывается в Excel или Google Таблицах: дата, тема, уровень, верно или нет, время, её ответ, правильный ответ.</p>`);
+  $('#csv').onclick=()=>shareFile(csv(),`математика-статистика-${today()}.csv`,'text/csv');
+}
+function csv(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head=['дата','время','тема','уровень','повторение','верно','секунд','ответ','правильно','задача'];
+  return '\ufeff'+[head.join(';'),...(ST.log||[]).map(e=>{const d=new Date(e.t);return [d.toLocaleDateString('ru'),d.toLocaleTimeString('ru').slice(0,5),byId[e.s]?byId[e.s].title:e.s,e.L,e.rev?'да':'',e.ok?'да':'нет',(e.ms/1000).toFixed(1).replace('.',','),e.a,e.r,e.q].map(q).join(';');})].join('\n');
+}
+async function shareFile(text,name,type){
+  const blob=new Blob([text],{type});
+  try{ const file=new File([blob],name,{type}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* ===== Черновик: тетрадь в клетку, пишем пальцем ===== */
+function makeDraft(host){
+  host.innerHTML=`<div class="dtools"><button data-t="pen" class="on">✏️ Ручка</button><button data-t="red">🖍 Красная</button><button data-t="er">🧽 Ластик</button><button data-t="undo">↶ Назад</button><button data-t="clr">🗑 Очистить</button></div><div class="dpad"><canvas></canvas></div>`;
+  const cv=host.querySelector('canvas'), ctx=cv.getContext('2d'); let tool='pen', strokes=[], curS=null;
+  const fit=()=>{ const r=cv.parentElement.getBoundingClientRect(), k=window.devicePixelRatio||1; cv.width=r.width*k; cv.height=r.height*k; cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; ctx.setTransform(k,0,0,k,0,0); redraw(); };
+  const drawS=s=>{ ctx.globalCompositeOperation=s.t==='er'?'destination-out':'source-over'; ctx.strokeStyle=s.t==='red'?'#c0392b':'#1b2a6b'; ctx.lineWidth=s.t==='er'?22:2.6; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); s.p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(s.p.length===1) ctx.lineTo(s.p[0][0]+.1,s.p[0][1]); ctx.stroke(); };
+  const redraw=()=>{ ctx.clearRect(0,0,cv.width,cv.height); strokes.forEach(drawS); ctx.globalCompositeOperation='source-over'; };
+  const pt=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  cv.onpointerdown=e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); curS={t:tool,p:[pt(e)]}; strokes.push(curS); drawS(curS); };
+  cv.onpointermove=e=>{ if(!curS) return; curS.p.push(pt(e)); redraw(); };
+  cv.onpointerup=cv.onpointercancel=()=>{ curS=null; };
+  host.querySelectorAll('.dtools button').forEach(b=>b.onclick=()=>{ const t=b.dataset.t;
+    if(t==='undo'){ strokes.pop(); return redraw(); } if(t==='clr'){ strokes=[]; return redraw(); }
+    tool=t; host.querySelectorAll('.dtools button').forEach(x=>x.classList.toggle('on',x===b)); });
+  window.addEventListener('resize',fit); setTimeout(fit,0);
+  return {clear(){ strokes=[]; redraw(); }};
 }
 
 /* ===== Копия прогресса (как в английском) ===== */
