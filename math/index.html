@@ -209,6 +209,24 @@ pre.colm{font:16px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:6px 0;backgr
   background-image:linear-gradient(#cfe0ea 1px,transparent 1px),linear-gradient(90deg,#cfe0ea 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
 .dpad canvas{display:block;touch-action:none;cursor:crosshair}
 
+.gmini{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.gmini:hover{border-color:var(--moss)}
+.gmini .gh b{font:400 19px/1.2 var(--f-display)}
+.gmini .gbar{margin:12px 0 20px}
+.gmini .gs{display:block;font-size:14px}
+.gmini .more{color:var(--moss);font-weight:600;white-space:nowrap;margin-left:6px}
+.pb.wide{width:100%;padding:12px;font-size:15px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;font:600 15px/1 var(--f-body);padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.tab.on{border-color:var(--moss);background:#e5efe7;color:var(--moss)}
+.lead{font-size:16px;margin:14px 0 0}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.mrow:hover{border-color:var(--moss)}
+.mrow.later{background:#f7f5ef;border-style:dashed}
+.mrow .lk{font-size:11px;line-height:1.2;color:var(--dim);text-align:center}
+.badge.soon{background:#7f8f86}
+.btn.pm{padding:14px 16px;font-size:20px}
+
 .mk-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.42);animation:mk-blink 5.5s infinite}
 @keyframes mk-blink{0%,93%,100%{transform:scaleY(.42)}96%{transform:scaleY(1.05)}}
 .mk-lid-up{transform:scaleY(.22);animation:mk-blink-up 6s infinite}
@@ -1081,6 +1099,115 @@ ${RULE('Не путай «в» и «на»: <b>в</b> раз — умножае�
 };
 const theoryOf=id=>TH[id]||'<p>Теория скоро появится.</p>';
 
+/* ===== Дальше по учебнику 6 класса: темы ВПР, которые будут во втором полугодии ===== */
+GROUPS.next='Дальше по учебнику 6 класса';
+const sN=x=>{x=fr(x);return x.n<0?`(${dec(x)})`:dec(x);};            // отрицательное во втором числе — в скобках
+const nN=x=>`<span class="mx">${sN(x)}</span>`;
+function numline(pts,lo,hi){ // координатная прямая с точками
+  const W=320,x=v=>20+(v-lo)/(hi-lo)*(W-40); let s=`<line x1="10" y1="30" x2="${W-6}" y2="30" stroke="#12241c" stroke-width="1.6"/><path d="M${W-6} 30 l-8 -4 v8z" fill="#12241c"/>`;
+  for(let v=lo;v<=hi;v++){ s+=`<line x1="${x(v)}" y1="25" x2="${x(v)}" y2="35" stroke="#12241c" stroke-width="${v===0?2:1}"/>`; if(v===0||v===1||v===lo||v===hi) s+=`<text x="${x(v)}" y="52" text-anchor="middle" font-size="13" font-family="system-ui">${v<0?'−'+(-v):v}</text>`; }
+  pts.forEach(([v,l])=>{ s+=`<circle cx="${x(v)}" cy="30" r="5" fill="#e0853f"/><text x="${x(v)}" y="16" text-anchor="middle" font-size="14" font-weight="700" font-family="system-ui">${l}</text>`; });
+  return `<svg class="pic" viewBox="0 0 ${W} 60">${s}</svg>`;
+}
+S({id:'neg',g:'next',title:'Отрицательные числа',sub:'(−5) + 8, 3 − (−4), (−6) · (−2)',t:10,gen(L){
+  const R=L>2?40:20, a=fr(rnd(-R,R)||-3); let b=fr(rnd(-R,R)||5);
+  const o=L===0?'+':L===1?pick(['+','−']):pick(['+','−','×',':']);
+  if(L>=3&&chance(.4)){ const A=D(rnd(-99,99)||-7,1),B=D(rnd(-99,99)||4,1),o2=pick(['+','−']); const r=o2==='+'?A.add(B):A.sub(B);
+    return {q:ex(nN(A),op(o2),nN(B),'=','?'),ans:NUM(r),hint:`${o2==='−'?`Вычитание — это сложение с противоположным: ${dec(A)} + ${sN(B.mul(-1))}. `:''}Ответ: ${dec(r)}.`,neg:true}; }
+  let r,hint;
+  if(o==='+'){ r=a.add(b); hint=(a.n<0)===(b.n<0)?`Знаки одинаковые — складываем модули (${Math.abs(a.n)} + ${Math.abs(b.n)}) и ставим общий знак: ${dec(r)}.`:`Знаки разные — из большего модуля вычитаем меньший и ставим знак числа с большим модулем: ${dec(r)}.`; }
+  if(o==='−'){ r=a.sub(b); hint=`Вычесть число — значит прибавить противоположное: ${dec(a)} − ${sN(b)} = ${dec(a)} + ${sN(b.mul(-1))} = ${dec(r)}.`; }
+  if(o==='×'){ b=fr(rnd(-9,9)||-2); r=a.mul(b); hint=`Модули: ${Math.abs(a.n)} · ${Math.abs(b.n)} = ${Math.abs(r.n)}. Знаки ${(a.n<0)===(b.n<0)?'одинаковые — плюс':'разные — минус'}: ${dec(r)}.`; }
+  if(o===':'){ b=fr(rnd(-9,9)||3); const q=fr(rnd(-12,12)||-4); const A=q.mul(b); r=q; hint=`Модули: ${Math.abs(A.n)} : ${Math.abs(b.n)} = ${Math.abs(q.n)}. Знаки ${(A.n<0)===(b.n<0)?'одинаковые — плюс':'разные — минус'}: ${dec(q)}.`;
+    return {q:ex(nN(A),op(':'),nN(b),'=','?'),ans:NUM(r),hint,neg:true}; }
+  return {q:ex(nN(a),op(o),nN(b),'=','?'),ans:NUM(r),hint,neg:true};
+},easyGen(){ const a=-rnd(2,9),b=rnd(2,15),r=a+b; return {q:ex(nN(a),op('+'),b,'=','?'),pic:numline([[a,'старт']],-10,10),ans:NUM(r),hint:`Встали на ${a} и шагнули вправо на ${b}: попали в ${r<0?'−'+(-r):r}.`,neg:true}; }});
+S({id:'koord',g:'next',title:'Координатная прямая и модуль',sub:'|−7|, расстояние между точками, что больше',t:12,gen(L){
+  const f=L===0?rnd(0,1):rnd(0,3);
+  if(f===0){ const a=L>1?D(rnd(-99,-11),1):fr(-rnd(2,30)); return {q:`Найди модуль: |${dec(a)}| = ?`,ans:NUM(a.mul(-1)),hint:`Модуль — это расстояние от нуля, оно не бывает отрицательным: |${dec(a)}| = ${dec(a.mul(-1))}.`}; }
+  if(f===1){ const a=rnd(-9,2),b=rnd(a+2,9); return {q:`Найди расстояние между точками A(${a<0?'−'+(-a):a}) и B(${b<0?'−'+(-b):b}).`,pic:numline([[a,'A'],[b,'B']],-10,10),ans:NUM(b-a),hint:`Из большей координаты вычитаем меньшую: ${b} − ${sN(fr(a))} = ${b-a}.`}; }
+  if(f===2){ const a=fr(-rnd(2,15)),b=fr(-rnd(2,15)); if(a.eq(b)) return this.gen(L); const big=a.sub(b).n>0?a:b, sm=big===a?b:a;
+    return {q:`Какое число больше: ${dec(a)} или ${dec(b)}?`,choice:{opts:[dec(big),dec(sm)],right:0},hint:`Из двух отрицательных больше то, что ближе к нулю (правее на прямой): ${dec(big)} > ${dec(sm)}.`}; }
+  const a=D(rnd(-99,-11),1),b=rnd(2,9),r=a.mul(-1).add(b); return {q:`Вычисли: |${dec(a)}| + |−${b}| = ?`,ans:NUM(r),hint:`|${dec(a)}| = ${dec(a.mul(-1))}, |−${b}| = ${b}. Сумма: ${dec(r)}.`};
+},easyGen(){ const a=-rnd(1,9); return {q:`Найди модуль: |${a}| = ?`,pic:numline([[a,'A']],-10,10),ans:NUM(-a),hint:`Точка ${a} стоит на расстоянии ${-a} от нуля. Это и есть модуль: ${-a}.`}; }});
+S({id:'sred',g:'next',title:'Среднее арифметическое',sub:'сумма : количество',t:30,gen(L){
+  const n=rnd(3,L>1?6:4); let xs=Array.from({length:n},()=>L>1?D(rnd(10,99),1):fr(rnd(2,40)));
+  const s=xs.reduce((a,b)=>a.add(b),fr(0)); let m=s.div(n); if(!m.decimalOk) return this.gen(L);
+  if(L>=2&&chance(.4)){ const known=xs.slice(0,-1),last=xs[n-1];
+    return {q:`Среднее арифметическое ${n} чисел равно ${dec(m)}. Известны ${n-1} из них: ${known.map(dec).join('; ')}. Найди последнее число.`,ans:NUM(last),hint:`Сумма всех чисел: ${dec(m)} · ${n} = ${dec(s)}. Без последнего: ${dec(known.reduce((a,b)=>a.add(b),fr(0)))}. Последнее: ${dec(last)}.`}; }
+  return {q:`Найди среднее арифметическое чисел: ${xs.map(dec).join('; ')}`,ans:NUM(m),hint:`Сумма: ${xs.map(dec).join(' + ')} = ${dec(s)}. Чисел ${n}: ${dec(s)} : ${n} = <b>${dec(m)}</b>.`};
+},easyGen(){ const a=rnd(2,10)*2,b=rnd(2,10)*2; return {q:`Найди среднее арифметическое чисел ${a} и ${b}.`,ans:NUM((a+b)/2),hint:`(${a} + ${b}) : 2 = ${a+b} : 2 = ${(a+b)/2}.`}; }});
+S({id:'otnosh',g:'next',title:'Отношения и пропорции',sub:'x : 4 = 15 : 6, «3 кг стоят…»',t:40,gen(L){
+  const f=L===0?0:L===1?rnd(0,1):rnd(0,2);
+  if(f===0){ const a=rnd(2,12),c=rnd(2,12),k=rnd(2,9),b=c*k; return {q:`Реши пропорцию: x : ${a} = ${b} : ${c}`,ans:NUM(a*k),hint:`Произведение крайних = произведению средних: x · ${c} = ${a} · ${b}, x = ${a*b} : ${c} = ${a*k}.`}; }
+  if(f===1){ const p=rnd(2,9)*10,m1=rnd(2,5),m2=rnd(m1+1,9); const g=pick([['кг яблок','р.'],['тетрадей','р.'],['м ткани','р.']]);
+    return {q:`${m1} ${g[0]} стоят ${p*m1} ${g[1]} Сколько стоят ${m2} ${g[0]}?`,ans:NUM(p*m2),hint:`Прямая пропорциональность: сначала цена одного — ${p*m1} : ${m1} = ${p}, потом ${p} · ${m2} = ${p*m2} ${g[1]}`}; }
+  const w1=rnd(2,6),d1=rnd(2,12),w2=pick([...Array(12).keys()].map(x=>x+1).filter(x=>x!==w1&&(w1*d1)%x===0));
+  if(!w2) return this.gen(L);
+  return {q:`${w1} рабочих выполняют работу за ${d1} дней. За сколько дней сделают ту же работу ${w2} рабочих?`,ans:NUM(w1*d1/w2),hint:`Обратная пропорциональность: всего работы ${w1} · ${d1} = ${w1*d1} «человеко-дней». ${w1*d1} : ${w2} = ${w1*d1/w2} дней.`};
+},easyGen(){ const p=rnd(2,9)*5,m=rnd(2,4); return {q:`1 тетрадь стоит ${p} р. Сколько стоят ${m} таких тетради?`,ans:NUM(p*m),hint:`${p} · ${m} = ${p*m} р.`}; }});
+S({id:'dvizh',g:'next',title:'Движение, цена, работа',sub:'s = v · t, навстречу друг другу',t:45,gen(L){
+  const f=L===0?rnd(0,2):rnd(0,4);
+  if(f===0){ const v=rnd(4,90),t=L>1?D(rnd(2,9)*5,1):fr(rnd(2,6)); return {q:`Велосипедист едет со скоростью ${v} км/ч. Какой путь он проедет за ${dec(t)} ч?`,ans:NUM(t.mul(v)),hint:`s = v · t = ${v} · ${dec(t)} = ${dec(t.mul(v))} км.`}; }
+  if(f===1){ const v=rnd(4,90),t=rnd(2,6); return {q:`Поезд прошёл ${v*t} км за ${t} ч. С какой скоростью он шёл?`,ans:NUM(v),hint:`v = s : t = ${v*t} : ${t} = ${v} км/ч.`}; }
+  if(f===2){ const p=rnd(12,99),n=rnd(2,9); return {q:`Цена ручки ${p} р. Сколько стоят ${n} ручек?`,ans:NUM(p*n),hint:`Стоимость = цена · количество = ${p} · ${n} = ${p*n} р.`}; }
+  if(f===3){ const v1=rnd(40,80),v2=rnd(40,80),t=rnd(2,5); return {q:`Из двух городов навстречу друг другу выехали два автомобиля со скоростями ${v1} км/ч и ${v2} км/ч. Встретились через ${t} ч. Каково расстояние между городами?`,ans:NUM((v1+v2)*t),hint:`Скорость сближения: ${v1} + ${v2} = ${v1+v2} км/ч. Расстояние: ${v1+v2} · ${t} = ${(v1+v2)*t} км.`}; }
+  const a=rnd(3,12),t=rnd(2,8); return {q:`Мастер делает ${a} деталей в час. Сколько часов ему нужно на ${a*t} деталей?`,ans:NUM(t),hint:`Время = работа : производительность = ${a*t} : ${a} = ${t} ч.`};
+},easyGen(){ const v=rnd(3,9)*10,t=rnd(2,4); return {q:`Автобус едет ${v} км/ч. Сколько километров он проедет за ${t} ч?`,ans:NUM(v*t),hint:`Каждый час — ${v} км. За ${t} ч: ${v} · ${t} = ${v*t} км.`}; }});
+function rectPic(a,b,la,lb,cut){ const k=Math.min(200/a,110/b),W=a*k,H=b*k; let s=`<rect x="40" y="16" width="${W}" height="${H}" fill="#fbe9d8" stroke="#2f6b46" stroke-width="2"/>`;
+  if(cut){ const [c,d]=cut; s+=`<rect x="${40+W-c*k}" y="16" width="${c*k}" height="${d*k}" fill="#f2efe6" stroke="#2f6b46" stroke-width="2" stroke-dasharray="4 3"/>`; }
+  s+=`<text x="${40+W/2}" y="${H+34}" text-anchor="middle" font-size="14" font-family="system-ui">${la}</text><text x="32" y="${16+H/2}" text-anchor="end" font-size="14" font-family="system-ui">${lb}</text>`;
+  return `<svg class="pic" viewBox="0 0 ${W+60} ${H+44}" style="max-width:${W+60}px">${s}</svg>`; }
+S({id:'geom',g:'next',title:'Периметр и площадь',sub:'прямоугольник, квадрат, фигура из частей',t:40,gen(L){
+  const f=L===0?rnd(0,1):rnd(0,3), a=rnd(3,15), b=rnd(2,a);
+  if(f===0) return {q:`Найди периметр прямоугольника со сторонами ${a} см и ${b} см.`,pic:rectPic(a,b,a+' см',b+' см'),ans:NUM(2*(a+b)),hint:`Периметр — сумма всех сторон: (${a} + ${b}) · 2 = ${2*(a+b)} см.`};
+  if(f===1) return {q:`Найди площадь прямоугольника со сторонами ${a} см и ${b} см.`,pic:rectPic(a,b,a+' см',b+' см'),ans:NUM(a*b),hint:`Площадь = длина · ширина = ${a} · ${b} = ${a*b} см².`};
+  if(f===2) return {q:`Площадь прямоугольника ${a*b} см², одна сторона ${a} см. Найди его периметр.`,ans:NUM(2*(a+b)),hint:`Другая сторона: ${a*b} : ${a} = ${b} см. Периметр: (${a} + ${b}) · 2 = ${2*(a+b)} см.`};
+  const c=rnd(1,a-2),d=rnd(1,b-1); return {q:`Из прямоугольника ${a} см на ${b} см вырезали угол — прямоугольник ${c} см на ${d} см. Найди площадь оставшейся фигуры.`,pic:rectPic(a,b,a+' см',b+' см',[c,d]),ans:NUM(a*b-c*d),hint:`Вся площадь: ${a} · ${b} = ${a*b}. Вырезали: ${c} · ${d} = ${c*d}. Осталось: ${a*b} − ${c*d} = ${a*b-c*d} см².`};
+},easyGen(){ const a=rnd(2,9); return {q:`Найди периметр квадрата со стороной ${a} см.`,pic:rectPic(a,a,a+' см',a+' см'),ans:NUM(4*a),hint:`У квадрата 4 равные стороны: ${a} · 4 = ${4*a} см.`}; }});
+['neg','koord','sred','otnosh','dvizh','geom'].forEach(id=>delete FUTURE[id]);
+
+Object.assign(TH,{
+neg:`${numline([[-3,'−3'],[2,'2']],-6,6)}
+<p>Слева от нуля — отрицательные числа, справа — положительные. Модуль — расстояние от нуля: |−3| = 3.</p>
+${RULE('<b>Сложение.</b> Знаки одинаковые — складываем модули, знак общий: (−4) + (−5) = −9.<br>Знаки разные — из большего модуля вычитаем меньший, знак — того, у кого модуль больше: (−9) + 4 = −5.')}
+${RULE('<b>Вычитание</b> — прибавляем противоположное: 3 − (−4) = 3 + 4 = 7.')}
+${RULE('<b>Умножение и деление:</b> знаки одинаковые — плюс, разные — минус. (−6) · (−2) = 12, (−12) : 3 = −4.')}`,
+koord:`${numline([[-4,'A'],[3,'B']],-6,6)}
+<p>Координата точки — её число на прямой: A(−4), B(3).</p>
+${RULE('Модуль — расстояние от нуля, он всегда ≥ 0: |−4| = 4, |3| = 3.')}
+${RULE('Расстояние между точками = большая координата − меньшая: AB = 3 − (−4) = 7.')}
+<p>Из двух чисел больше то, что правее. Поэтому −2 > −7: −2 ближе к нулю.</p>`,
+sred:`${RULE('Среднее арифметическое = сумма чисел : их количество.')}
+${EXM('Числа 4; 7; 10:','(4 + 7 + 10) : 3 = 21 : 3 = <b>7</b>.')}
+${EXM('Обратная задача:','Среднее трёх чисел 6, два из них 5 и 8. Сумма всех: 6 · 3 = 18. Третье: 18 − 5 − 8 = <b>5</b>.')}`,
+otnosh:`${RULE('Пропорция a : b = c : d. Произведение крайних равно произведению средних: a · d = b · c.')}
+${EXM('x : 4 = 15 : 6:','x · 6 = 4 · 15 = 60, x = 60 : 6 = <b>10</b>.')}
+<p><b>Прямая</b> пропорциональность: больше товара — дороже во столько же раз. Сначала находим цену одного.</p>
+<p><b>Обратная</b>: больше рабочих — меньше дней. Находим всю работу (рабочие · дни), потом делим.</p>`,
+dvizh:`<table class="tt"><tr><td>путь = скорость · время</td><td>s = v · t</td></tr><tr><td>стоимость = цена · количество</td><td>C = a · n</td></tr><tr><td>работа = производительность · время</td><td>A = p · t</td></tr></table>
+${RULE('Одна формула — три задачи: найти целое (умножить) или часть (разделить): v = s : t, t = s : v.')}
+${EXM('Навстречу друг другу:','Скорости складываем — это скорость сближения. 60 и 70 км/ч, 3 ч: (60 + 70) · 3 = 390 км.')}`,
+geom:`${rectPic(6,3,'6 см','3 см')}
+${RULE('Периметр — длина всей границы: P = (a + b) · 2. Для квадрата P = 4a.')}
+${RULE('Площадь — сколько клеточек 1 × 1 внутри: S = a · b. Измеряется в см², м².')}
+${EXM('Прямоугольник 6 × 3:','P = (6 + 3) · 2 = 18 см. S = 6 · 3 = 18 см².')}
+<p>Сложную фигуру режем на прямоугольники — или считаем большой прямоугольник и вычитаем вырезанный кусок.</p>`
+});
+
+/* ===== Темы 7–9 класса и ещё не готовые: карточка «что это и зачем» ===== */
+const LATER={
+ diag:['6 класс','ВПР № 4 и 10','Читать таблицы и столбчатые диаграммы: найти самое большое значение, сравнить, посчитать разницу.','По диаграмме продаж: в мае продали 40 шт., в июне 65. На сколько больше в июне? — 25.'],
+ sim:['6 класс','ВПР № 11','Осевая и центральная симметрия: достроить фигуру, найти ось симметрии.','Нарисовать фигуру, симметричную данной относительно прямой.'],
+ step:['8 класс','ОГЭ № 8','Степени и квадратные корни: 2³ = 8, √49 = 7, действия со степенями.','Найди значение: √(16 · 25) = 4 · 5 = 20.'],
+ urav:['7–9 класс','ОГЭ № 9 и 20','Линейные и квадратные уравнения, системы уравнений.','3x − 7 = 11 → 3x = 18 → x = 6.'],
+ veroyat:['7–9 класс','ОГЭ № 10','Вероятность = благоприятные исходы : все исходы.','В коробке 3 красных и 7 синих ручек. Вероятность вытащить красную: 3 : 10 = 0,3.'],
+ graf:['7–9 класс','ОГЭ № 11 и 22','Графики функций: прямая y = kx + b, парабола, гипербола.','Какой график соответствует y = 2x − 1?'],
+ nerav:['8–9 класс','ОГЭ № 13','Неравенства и их решение на числовой прямой.','2x + 3 > 7 → 2x > 4 → x > 2.'],
+ progr:['9 класс','ОГЭ № 14','Арифметическая и геометрическая прогрессии, задачи с закономерностью.','Каждый день на 3 страницы больше: 5, 8, 11… Сколько в 10-й день? — 32.'],
+ planim:['7–9 класс','ОГЭ № 15–19, 23–25','Геометрия: треугольники, углы, окружность, площади, доказательства.','В прямоугольном треугольнике катеты 6 и 8. Гипотенуза: √(36 + 64) = 10.'],
+};
+
 /* ===== Хранилище: всё в этом браузере ===== */
 const KEY='math-v1';
 let ST; try{ ST=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
@@ -1128,13 +1255,13 @@ function dots14(){ let s=''; const d=new Date(); d.setDate(d.getDate()-13);
   for(let i=0;i<14;i++){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const v=ST.days[k];
     s+=`<i class="${v&&v.s>=240?'full':v&&v.s>=60?'half':''}${i===13?' now':''}" title="${k}: ${v?Math.round(v.s/60):0} мин"></i>`; d.setDate(d.getDate()+1); }
   return s; }
-function focusSkill(){ if(ST.focus&&byId[ST.focus]) return byId[ST.focus]; return SK.find(s=>(ST.sk[s.id]||{}).lvl<4||!ST.sk[s.id])||SK[0]; }
+function focusSkill(){ if(ST.focus&&byId[ST.focus]) return byId[ST.focus]; return SK.find(s=>s.g!=='next'&&((ST.sk[s.id]||{}).lvl<4||!ST.sk[s.id]))||SK[0]; }
 function dotsLvl(id){ const l=(ST.sk[id]||{}).lvl||0; return [0,1,2,3].map(i=>`<i class="${i<l?'on':''}"></i>`).join(''); }
 function home(){
   const f=focusSkill(), fs=skS(f.id), td=ST.days[today()]||{s:0};
   const mins=Math.floor(td.s/60);
   let path='';
-  for(const [g,gt] of Object.entries(GROUPS)){
+  for(const [g,gt] of Object.entries(GROUPS)){ if(g==='next') continue;
     path+=`<h2>${gt}</h2><div class="list">`+SK.filter(s=>s.g===g).map(s=>{ const x=ST.sk[s.id]||{lvl:0}; const done=x.lvl>=4;
       return `<button class="skill${done?' done':''}${s.id===f.id?' cur':''}" data-id="${s.id}">
         <span class="sdots">${dotsLvl(s.id)}</span>
@@ -1148,14 +1275,16 @@ function home(){
   <div class="exam"><b>🎯 Готовимся к контрольной в школе</b><span class="exn">Это темы из учебника, которые будут на контрольной: умножение и деление десятичных и обыкновенных дробей, задачи. Нажми на любую — и начнёшь её тренировать.</span>${SK.filter(s=>s.exam).map(s=>`<button data-id="${s.id}">${esc(s.title)}</button>`).join('')}</div>
   <div class="today"><span>Сегодня: <b>${mins} мин</b></span><span>Дней подряд: <b>${streak()}</b></span><span class="d14">${dots14()}</span></div>
   <div class="pbtns home"><button class="pb" id="hTh">📖 Вся теория</button><button class="pb" id="hSol">🗂 Мои решения</button><button class="pb" id="hSt">📊 Статистика</button></div>
-  <h2>Цели</h2>${goalCard(VPR)}${goalCard(OGE)}
+  <h2>Цели</h2>${goalMini(VPR,'vpr')}${goalMini(OGE,'oge')}
+  <button class="pb wide" id="hMap">🗺 Дорожная карта: что осталось изучить</button>
   <h2 class="pathh">Путь</h2><p class="fine">Нажми на тему, чтобы заниматься ей. Четыре точки — четыре серии по 10 примеров. Серия засчитывается, если ошибок не больше одной. В четвёртой серии надо ещё и успеть: примеры должны «отскакивать от зубов».</p>
   ${path}
   <div class="note"><p>Прогресс хранится в этом телефоне или компьютере, в браузере. На другом устройстве всё начнётся сначала.</p>
   <p><button class="link" id="bkSave">Отправить маме копию прогресса</button> · <button class="link" id="bkLoad">Восстановить из файла</button><input type="file" id="bkFile" accept=".json,application/json" hidden></p>
   <p id="bkMsg"></p></div>`;
   $('#go').onclick=()=>startSession(f.id);
-  $('#hTh').onclick=allTheory; $('#hSol').onclick=()=>openSols(ST.hist||[],'Все мои решения'); $('#hSt').onclick=stats;
+  $('#hTh').onclick=allTheory; $('#hMap').onclick=()=>openMap('vpr');
+  document.querySelectorAll('.gmini').forEach(b=>b.onclick=()=>openMap(b.dataset.g)); $('#hSol').onclick=()=>openSols(ST.hist||[],'Все мои решения'); $('#hSt').onclick=stats;
   document.querySelectorAll('.skill,.exam button').forEach(b=>b.onclick=()=>{ ST.focus=b.dataset.id; save(); startSession(b.dataset.id); });
   $('#cat').onclick=()=>{ purr(); $('#say').textContent=pick(['Мрр. Пять минут — и я спокойна.','Одна тема, много раз — пока не станет легко.','Ошиблась — не страшно. Посмотри «почему» и дальше.','Я слежу за запятыми. Мяу.']); };
   backupUI();
@@ -1257,12 +1386,13 @@ function askStep(){
   if(p.steps){ $('#steps').innerHTML=p.steps.map((s,i)=>`<div class="step ${i<p.step?'done':i===p.step?'now':'later'}">${s.q}${i<p.step?` <span class="sv">= ${fx(s.ans.val)}</span>`:''}</div>`).join(''); }
   const box=a.kind==='num'?`<input class="ans" id="a0" inputmode="decimal" autocomplete="off" placeholder="ответ" aria-label="ответ">`
     :`<span class="fin"><input class="ans w" id="a0" inputmode="decimal" autocomplete="off" aria-label="целая часть"><span class="fbx"><input class="ans" id="a1" inputmode="numeric" autocomplete="off" aria-label="числитель"><input class="ans" id="a2" inputmode="numeric" autocomplete="off" aria-label="знаменатель"></span></span>`;
-  $('#inp').innerHTML=`<div class="row">${box}<button class="btn" id="chk">Проверить</button></div>${a.kind==='frac'?'<p class="fine">Целая часть — слева, дробь — справа. Целое число пиши только слева.</p>':''}`;
+  $('#inp').innerHTML=`<div class="row">${box}${p.neg&&a.kind==='num'?'<button class="btn ghost pm" id="pm" type="button" aria-label="поставить или убрать минус">±</button>':''}<button class="btn" id="chk">Проверить</button></div>${a.kind==='frac'?'<p class="fine">Целая часть — слева, дробь — справа. Целое число пиши только слева.</p>':''}`;
   $('#fb').innerHTML='';
   const ins=[...document.querySelectorAll('#inp input')];
   ins.forEach((el,i)=>el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); check(); } });
   setTimeout(()=>ins[0].focus({preventScroll:false}),30);
   $('#chk').onclick=check;
+  const pm=document.getElementById('pm'); if(pm) pm.onclick=()=>{ const i=$('#a0'); i.value=/^[-−]/.test(i.value)?i.value.slice(1):'−'+i.value; i.focus(); };
 }
 function check(){
   const p=SES.p, a=curAns(); let got, form='ok';
@@ -1400,6 +1530,50 @@ function afterTree(){
   if(compute==='steps'){ p.steps=ord.map((id,i)=>({q:`${ROMAN[i]}. ${esc(t.n[id].l)}?`,ans:FRAC(val(t,d,id),false)})); p.step=0; }
   else p.ans=FRAC(val(t,d,t.root),false);
   askStep();
+}
+
+/* ===== Цели на главной и дорожная карта ===== */
+const GOALS={vpr:VPR,oge:OGE};
+function worth(G,id){ return G.tasks.reduce((s,[no,pts,t,ids])=>s+(ids.includes(id)?pts/ids.length:0),0); }
+function tasksOf(G,id){ return G.tasks.filter(r=>r[3].includes(id)).map(r=>'№'+r[0]); }
+function goalMini(G,key){
+  const g=goal(G), left=topicsOf(G).filter(id=>mast(id)<1).length;
+  return `<button class="gmini" data-g="${key}"><span class="gh"><b>${G.name}</b><span>${G.when}</span></span>${goalBar(G)}
+    <span class="gs">Готова на <b>${Math.round(g.pct*100)}%</b> · осталось изучить <b>${left}</b> ${left%10===1&&left!==11?'тему':left%10>=2&&left%10<=4&&(left<12||left>14)?'темы':'тем'} <span class="more">Дорожная карта ›</span></span></button>`;
+}
+function topicsOf(G){ const s=new Set(); G.tasks.forEach(r=>r[3].forEach(id=>s.add(id))); return [...s]; }
+function openMap(key){
+  const G=GOALS[key], ids=topicsOf(G);
+  const row=id=>{ const sk=byId[id], w=worth(G,id), tk=tasksOf(G,id).join(', ');
+    if(sk){ const m=mast(id);
+      return `<button class="mrow" data-go="${id}"><span class="sdots">${dotsLvl(id)}</span><span><span class="s-title">${esc(sk.title)}${sk.g==='next'?'<span class="badge soon">скоро в школе</span>':''}</span>
+        <span class="s-sub">задания ${tk} · ${m===1?'освоено':`+${(Math.round(w*(1-m)*10)/10).toLocaleString('ru')} балла`}</span></span><span class="s-go">›</span></button>`; }
+    const L=LATER[id]||['позже','',''];
+    return `<button class="mrow later" data-card="${id}"><span class="lk">${esc(L[0])}</span><span><span class="s-title">${esc(FUTURE[id])}</span><span class="s-sub">задания ${tk} · +${(Math.round(w*10)/10).toLocaleString('ru')} балла</span></span><span class="s-go">?</span></button>`; };
+  const by=(f)=>ids.filter(f).sort((x,y)=>worth(G,y)-worth(G,x));
+  const now=by(id=>byId[id]&&byId[id].g!=='next'&&mast(id)<1), nxt=by(id=>byId[id]&&byId[id].g==='next'&&mast(id)<1),
+        lat=by(id=>!byId[id]), done=by(id=>byId[id]&&mast(id)===1);
+  const sec=(t,sub,list)=>list.length?`<h2>${t}</h2>${sub?`<p class="fine">${sub}</p>`:''}<div class="list">${list.map(row).join('')}</div>`:'';
+  openOvl(`<div class="ovtop"><b>🗺 Дорожная карта</b><button class="link" data-close>Закрыть</button></div>
+    <div class="tabs">${Object.entries(GOALS).map(([k,g])=>`<button class="tab${k===key?' on':''}" data-tab="${k}">${g.name}</button>`).join('')}</div>
+    ${goalCard(G)}
+    <p class="lead">Что осталось изучить, чтобы хорошо сдать ${key==='vpr'?'ВПР':'ОГЭ'}. Сверху — то, что даёт больше всего баллов.</p>
+    ${sec('1. Сейчас в работе','Эти темы ты проходишь в школе. Нажми — и начнёшь тренировать.',now)}
+    ${sec('2. Дальше по учебнику 6 класса','Будут во втором полугодии. Можно начать заранее: теория и тренажёр уже есть.',nxt)}
+    ${sec(key==='vpr'?'3. Пока без тренажёра':'3. 7–9 класс','Нажми, чтобы узнать, что это за тема и какое задание на неё.',lat)}
+    ${done.length?`<h2>Уже освоено ✓</h2><div class="list">${done.map(row).join('')}</div>`:''}
+    <div class="row c"><button class="btn ghost" data-close>Закрыть</button></div>`);
+  document.querySelectorAll('#ovl [data-tab]').forEach(b=>b.onclick=()=>openMap(b.dataset.tab));
+  document.querySelectorAll('#ovl [data-go]').forEach(b=>b.onclick=()=>{ $('#ovl').hidden=true; ST.focus=b.dataset.go; save(); startSession(b.dataset.go); });
+  document.querySelectorAll('#ovl [data-card]').forEach(b=>b.onclick=()=>laterCard(b.dataset.card,key));
+}
+function laterCard(id,key){
+  const [cls,ex,what,exm]=LATER[id]||['','','',''];
+  openOvl(`<div class="ovtop"><b>${esc(FUTURE[id])}</b><button class="link" id="back">← к карте</button></div>
+    <div class="theory"><p><b>Когда:</b> ${esc(cls)}<br><b>Где нужно:</b> ${esc(ex)}</p><p>${esc(what)}</p>${RULE('Пример: '+esc(exm))}
+    <p class="fine">Тренажёр по этой теме появится, когда вы до неё дойдёте в школе.</p></div>
+    <div class="row c"><button class="btn" id="back2">← Вернуться к карте</button></div>`);
+  $('#back').onclick=$('#back2').onclick=()=>openMap(key);
 }
 
 /* ===== Вся теория и статистика ===== */
