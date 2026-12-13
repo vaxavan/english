@@ -218,6 +218,8 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:1px 3px}
 .reviewgrid .readcard{margin:0}
 .reviewgrid .en2{font-size:20px}
 .reviewgrid .actions{margin-top:8px}
+.theorytitle{display:block;font:400 28px/1.25 Georgia,serif;margin-bottom:8px}
+.theorynote{font:14px/1.45 system-ui,sans-serif;color:var(--dim);margin:10px 0 0}
 @media (max-width:480px){.reviewgrid{grid-template-columns:1fr}}
 
 </style>
@@ -637,7 +639,20 @@ function makeDoRule(item){
  if(item.a==='make')return '<mark>make</mark> — создаём, готовим или мастерим что-то: make tea, make a cake, make the decorations.';
  return '<mark>do</mark> — выполняем работу или домашние дела: do your homework, do the shopping, do the washing-up.';
 }
-function makeDoStart(){stopSpeech();homeBtn.style.visibility='visible';MI=0;MSCORE=0;makeDoStep();}
+function makeDoStart(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';
+ const examples=[["make tea","заваривать чай"],["make a cake","печь торт"],["make the decorations","делать украшения"],["do your homework","делать домашнее задание"],["do the shopping","делать покупки"],["do the washing-up","мыть посуду"]];
+ const exampleButtons=examples.map(([en,ru])=>`<button class="exl" data-theory-say="${en}">🔊 ${en} — ${ru}</button>`);
+ scene.innerHTML=`<p class="eyebrow">Мини-теория · перед упражнением 1a</p><h1>Make или do?</h1>
+  <p class="sub">Сначала разберём идею на примерах, потом выберем ответы.</p>
+  <section class="readcard"><span class="theorytitle"><mark>make</mark> — появляется результат</span><p class="sub">Мы создаём, готовим или мастерим что-то.</p>${exampleButtons.slice(0,3).join('')}</section>
+  <section class="readcard"><span class="theorytitle"><mark>do</mark> — выполняем работу</span><p class="sub">Это работа, учёба или домашние дела.</p>${exampleButtons.slice(3).join('')}</section>
+  <div class="minihead"><b>Запоминаем целиком:</b><br><mark>make a phone call</mark> — звонить по телефону.<p class="theorynote">Это подсказка, а не правило без исключений. Некоторые сочетания в английском запоминаем как готовые выражения.</p></div>
+  <button class="next" id="toMakeDoTasks">Понятно, к заданиям →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-theory-say]').forEach(b=>b.onclick=()=>say(b.dataset.theorySay));
+ document.getElementById('toMakeDoTasks').onclick=makeDoTasks;document.getElementById('backHome').onclick=home;enter();
+}
+function makeDoTasks(){stopSpeech();homeBtn.style.visibility='visible';MI=0;MSCORE=0;makeDoStep();}
 function makeDoStep(){
  if(MI>=MAKEDO.length)return makeDoDone();const item=MAKEDO[MI];let locked=false;
  scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · упр. 1a · ${MI+1} из ${MAKEDO.length}</p><h1>Make или do?</h1>
