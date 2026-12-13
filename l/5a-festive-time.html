@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12241c">
+<title>Домашка 5a — Festive time</title>
+<style>
+:root{--ink:#12241c;--paper:#f2efe6;--chalk:#e8e3d5;--moss:#2f6b46;--clay:#b4573a;
+  --dim:#7b8a80;--line:rgba(18,36,28,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,serif;
+  display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.brand{font:13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.spacer{flex:1}
+.chip{font:13px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;background:#fff;color:var(--dim)}
+.rail{display:flex;gap:4px;padding:12px 18px 0}
+.rail i{flex:1;height:3px;background:var(--chalk);border-radius:2px}
+.rail i.done{background:var(--moss)} .rail i.now{background:var(--ink)}
+.stage{font:12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);padding:11px 18px 0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:10px 18px 28px;max-width:660px;width:100%;margin:0 auto}
+.eyebrow{font:12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 8px}
+h1{font-size:clamp(28px,7.5vw,40px);font-weight:400;margin:0 0 10px;line-height:1.15}
+.en{font-size:clamp(22px,5.6vw,30px);line-height:1.35;margin:0 0 10px}
+.tr{font:15px/1.4 system-ui,sans-serif;color:var(--moss);margin:0 0 6px}
+.ru{font:16px/1.45 system-ui,sans-serif;color:var(--ink);margin:0 0 18px}
+.sub{color:var(--dim);font:15px/1.45 system-ui,sans-serif;margin:0 0 18px}
+.speak{display:inline-flex;gap:8px;margin:0 0 20px;border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;background:#fff;font:14px/1 system-ui,sans-serif;color:var(--dim)}
+.next{margin-top:22px;width:100%;padding:16px;border-radius:12px;background:var(--ink);
+  color:var(--paper);font:16px/1 system-ui,sans-serif}
+.ghostbtn{margin-top:12px;width:100%;padding:12px;color:var(--dim);font:14px/1.35 system-ui,sans-serif}
+.line{min-height:64px;border-bottom:2px solid var(--ink);padding:4px 2px 12px;margin-bottom:18px;
+  font-size:clamp(19px,4.8vw,25px);line-height:1.5}
+.line.bad{border-color:var(--clay);animation:nudge .3s}
+@keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ghost{color:var(--chalk)}
+.sent{font-size:clamp(21px,5.4vw,29px);line-height:1.7;margin:0 0 14px}
+.wd{}
+.box{background:var(--chalk);border:1px solid var(--line);border-radius:7px;
+  padding:1px 13px;font-size:inherit;color:var(--dim);vertical-align:baseline}
+.box:active{transform:scale(.95)}
+.ctl{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.ctl .speak{margin:0}
+.speak.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.spd{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;
+  font:13px/1 system-ui,sans-serif;color:var(--dim)}
+.spd.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chipw{padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  font-size:18px;font-family:Georgia,serif}
+.chipw.used{opacity:.25;pointer-events:none}
+.chipw.shake{animation:nudge .3s;border-color:var(--clay);color:var(--clay)}
+.blank{border-bottom:2px solid var(--moss);padding:0 14px;color:var(--moss)}
+.cat{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;cursor:pointer}
+.cat svg{flex:none}
+.bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font:15px/1.4 system-ui,sans-serif;flex:1;margin-top:8px}
+.bubble::before{content:'';position:absolute;left:-7px;top:16px;width:12px;height:12px;background:#fff;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.blocks{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.blocks li{display:flex;justify-content:space-between;gap:12px;padding:13px 10px;margin:0 -10px;
+  border-bottom:1px solid var(--line);cursor:pointer}
+.blocks li.ok{color:var(--moss)}
+.blocks li b{font-weight:400}
+.blocks li span{font:13px/1 system-ui,sans-serif;color:var(--dim)}
+.pic{display:block;width:100%;max-height:18vh;object-fit:cover;border-radius:10px;margin:0 0 12px}
+.mic{width:100%;padding:16px;border-radius:12px;background:var(--moss);color:#fff;font:16px/1 system-ui,sans-serif;margin-top:22px}
+.mic.on{background:var(--clay)}
+.heard{font-size:clamp(20px,5vw,27px);line-height:1.5;margin:0 0 10px}
+.heard .ok{color:var(--moss)} .heard .miss{color:var(--clay);text-decoration:underline}
+.mk{align-items:center}
+.mk-pic{width:118px;flex:none}.mk-pic svg{width:100%;height:auto;display:block}
+.mk-name{display:block;font:600 12px/1.2 system-ui,sans-serif;color:var(--dim);letter-spacing:.04em;margin-bottom:2px}
+.cat.mk .bubble{margin-top:0}
+.chip.mkbtn{padding:2px 6px}.chip.mkbtn svg{width:30px;height:28px;display:block}
+.chip.mkbtn.off{opacity:.4}
+.mk-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.42);animation:mk-blink 5.5s infinite}
+@keyframes mk-blink{0%,93%,100%{transform:scaleY(.42)}96%{transform:scaleY(1.05)}}
+.mk-lid-up{transform:scaleY(.22);animation:mk-blink-up 6s infinite}
+@keyframes mk-blink-up{0%,93%,100%{transform:scaleY(.22)}96%{transform:scaleY(1.05)}}
+.mk-roll{animation:mk-roll 2.4s ease-in-out infinite}
+@keyframes mk-roll{0%,100%{transform:translate(-1.6px,.4px)}50%{transform:translate(1.6px,-.6px)}}
+.mk-z{animation:mk-z 2.6s ease-in-out infinite}.mk-z2{animation-delay:.6s}
+@keyframes mk-z{0%,100%{opacity:.2;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+.mk-bag .mk-tail{transform-origin:0% 100%}
+.mk-tail{transform-box:fill-box;transform-origin:0% 50%;animation:mk-tail 3.4s ease-in-out infinite}
+@keyframes mk-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.mk-ear-r{transform-box:fill-box;transform-origin:30% 100%;animation:mk-ear 8s infinite}
+@keyframes mk-ear{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-9deg)}96%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.hw{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:10px}
+.hw li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.hw li.ok{border-color:var(--moss);background:#f4f9f5}
+.hw b{font-weight:400;font-size:19px;display:block;line-height:1.3}
+.hw small{display:block;color:var(--dim);font:13.5px/1.4 system-ui,sans-serif;margin-top:2px}
+.tick{width:30px;height:30px;border:2px solid var(--line);border-radius:8px;background:#fff;color:#fff;font:700 18px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.hw li.ok .tick{background:var(--moss);border-color:var(--moss)}
+.go{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font:14px/1 system-ui,sans-serif;text-decoration:none}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.dlg{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 8px;transition:background .2s,border-color .2s;cursor:pointer}
+.ln.now{border-color:var(--ink);background:#fffbea}
+.ln.paused{background:#fff;border-style:dashed}
+.pl{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font:16px/1 system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;align-self:start}
+.ln.now:not(.paused) .pl{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.who{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:2px 0 3px}
+.w{cursor:pointer;border-radius:4px;transition:background .15s}
+.w:active,.w.sel{background:#ffe7a8}
+.wpop{position:fixed;z-index:80;min-width:200px;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--paper);padding:11px 12px;border-radius:12px;font:15px/1.35 system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.wp-t b{font:600 20px/1.2 Georgia,serif}.wp-ipa{opacity:.75;font-size:15px;margin-left:4px}
+.wp-ru{margin:3px 0 0}
+.wp-btns{display:flex;gap:6px;margin-top:10px}
+.wp-btns button{border-radius:999px;padding:10px 13px;font:15px/1 system-ui,sans-serif;background:rgba(255,255,255,.15);color:var(--paper)}
+.wp-add{flex:1;background:#e0853f!important;color:#fff!important;font-weight:600!important}
+.wp-add.in{background:rgba(127,174,140,.4)!important}
+main.withbar{padding-bottom:170px}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#f2efe6;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(18,36,28,.08);
+  padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
+.prow{display:flex;gap:8px;max-width:660px;margin:0 auto}
+.pmain{flex:1;padding:14px;border-radius:12px;background:var(--ink);color:var(--paper);font:16px/1 system-ui,sans-serif}
+.pmain.on{background:var(--clay)}
+.pstop{width:52px;border-radius:12px;background:#fff;border:1px solid var(--line);font:16px/1 system-ui,sans-serif}
+.seg{display:flex;gap:4px;max-width:660px;margin:8px auto 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+.sg{flex:1;padding:9px 4px;border-radius:9px;font:13.5px/1 system-ui,sans-serif;color:var(--dim);white-space:nowrap}
+.sg.on{background:var(--moss);color:#fff}
+.pnow{max-width:660px;margin:6px auto 0;font:12.5px/1.2 system-ui,sans-serif;color:var(--dim);text-align:center}
+.cur+#heard+.seg,#heard+.seg{margin:14px 0 0}
+.Tony .who{color:#2c4f86}.David .who{color:#94561e}
+.en2{display:block;font-size:19px;line-height:1.4}
+.how{display:block;font:italic 13.5px/1.35 system-ui,sans-serif;color:var(--dim);margin-top:3px}
+.ru2{display:block;font:14px/1.4 system-ui,sans-serif;color:var(--moss);margin-top:3px}
+.st{font-weight:700}
+.up,.down{font:700 15px/1 system-ui,sans-serif;padding:0 2px}
+.up{color:#2f6b46}.down{color:#b4573a}
+.next.alt{background:var(--moss);margin-top:10px}
+.tipc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.tipc>b{display:block;font:600 15px/1.35 system-ui,sans-serif;margin-bottom:4px}
+.tipc small{display:block;color:var(--dim);font:14px/1.45 system-ui,sans-serif;margin-bottom:6px}
+.exl{display:block;width:100%;text-align:left;padding:8px 0;font-size:18px;border-top:1px dashed var(--line)}
+.ph{width:100%;border-collapse:collapse;table-layout:fixed}
+.ph td{vertical-align:top;padding:7px 4px;border-top:1px solid var(--line);font-size:16px}
+.ph small{margin:2px 0 0}
+.say1{cursor:pointer;border-bottom:1px dotted var(--dim)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:left}
+.role b{display:block;font-size:22px;font-weight:400}
+.role small{display:block;color:var(--dim);font:13px/1.35 system-ui,sans-serif;margin-top:4px}
+.role.Tony{border-color:#c9d6ec}.role.David{border-color:#efd9bd}
+.rrail{display:flex;gap:3px;margin:4px 0 14px}
+.rrail i{flex:1;height:3px;background:var(--chalk);border-radius:2px}
+.rrail i.done{background:var(--moss)}.rrail i.now{background:var(--ink)}
+.past{font:14.5px/1.4 system-ui,sans-serif;color:var(--dim);margin:0 0 6px}
+.cur{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 0}
+.cur.mine{border:2px solid var(--moss);background:#f6fbf7}
+.cur .big{font-size:clamp(22px,6vw,28px);line-height:1.4;margin:6px 0 6px}
+.chip,.brand{white-space:nowrap}
+@media (max-width:360px){.brand{font-size:11px;letter-spacing:.08em}header{padding:12px 14px}}
+main{justify-content:flex-start}
+
+.readcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:10px 0}
+.readcard.ok{border-color:var(--moss);background:#f4f9f5}
+.readcard .en2{font-size:20px;line-height:1.48}
+.readcard .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.readcard .actions .speak,.readcard .actions .spd{margin:0}
+.readcard .actions .readok{margin-left:auto;background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 13px;font:13px/1 system-ui,sans-serif}
+.readcard.ok .readok{background:var(--moss);color:#fff}
+.paralabel{display:inline-block;font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.ordercard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:10px 0;transition:opacity .2s,border-color .2s}
+.ordercard.ok{border-color:var(--moss);background:#f4f9f5;opacity:.65;pointer-events:none}
+.ordercard.bad{border-color:var(--clay);animation:nudge .3s}
+.ordercard .en2{font-size:18px}
+.minihead{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:0 0 10px;font:14px/1.5 system-ui,sans-serif}
+.minihead b{font-weight:600}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.opt{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:16px/1.35 system-ui,sans-serif}
+.opt.right{border-color:var(--moss);background:#e8f2ea;color:var(--moss)}
+.opt.wrong{border-color:var(--clay);background:#f6e7e2;color:var(--clay)}
+.opt:disabled{cursor:default}
+.transinput{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:12px 13px;font:16px/1.45 system-ui,sans-serif;margin:4px 0 10px}
+.modelru{background:#e8f2ea;border-left:3px solid var(--moss);border-radius:0 12px 12px 0;padding:12px 14px;margin:12px 0;font:16px/1.5 system-ui,sans-serif}
+.stepdots{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 15px}
+.stepdot{width:31px;height:31px;border:1px solid var(--line);border-radius:50%;background:#fff;font:13px/1 system-ui,sans-serif;color:var(--dim)}
+.stepdot.done{background:var(--moss);border-color:var(--moss);color:#fff}
+.stepdot.now{outline:2px solid var(--ink);outline-offset:2px}
+.feedback{min-height:24px;font:15px/1.4 system-ui,sans-serif;color:var(--moss);margin:10px 0}
+.meta{font:14px/1.5 system-ui,sans-serif;color:var(--dim);margin:0 0 14px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .next{flex:1;min-width:150px}
+.bonus{border:1px dashed var(--moss);border-radius:14px;padding:4px 14px 12px;margin-top:14px;background:rgba(255,255,255,.45)}
+.bonus h2{font:400 21px/1.25 Georgia,serif;margin:12px 0 4px}
+.bonus p{font:13px/1.4 system-ui,sans-serif;color:var(--dim);margin:0}
+.bigprompt{font-size:clamp(27px,7vw,38px);line-height:1.3;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center;margin:12px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair button{padding:17px 10px;border-radius:12px;background:var(--moss);color:#fff;font:22px/1 Georgia,serif}
+.smallnote{font:13px/1.45 system-ui,sans-serif;color:var(--dim)}
+
+</style>
+</head>
+<body>
+<header><button class="chip" id="home" style="visibility:hidden">← Домашка</button><span class="brand" style="margin-left:8px">Spotlight 6 · 5a</span><span class="spacer"></span>
+  <button class="chip mkbtn" id="catBtn" title="Машка: показать или спрятать"></button></header>
+<main id="scene"></main>
+<script>/* нет встроенной озвучки (так бывает во встроенном браузере Telegram/WhatsApp на Android):
+   урок всё равно работает, только без голоса, и подсказываем открыть в обычном браузере */
+(function(){ var no=!window.speechSynthesis||!window.SpeechSynthesisUtterance; if(!no) return;
+  try{ var stub={getVoices:function(){return []},speak:function(){},cancel:function(){},pause:function(){},resume:function(){},addEventListener:function(){},removeEventListener:function(){},speaking:false,pending:false,paused:false};
+       Object.defineProperty(window,'speechSynthesis',{value:stub,configurable:true,writable:true});
+       Object.defineProperty(window,'SpeechSynthesisUtterance',{value:function(t){this.text=t;},configurable:true,writable:true}); }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){ var d=document.createElement('div');
+    d.style.cssText='position:relative;margin:8px;background:#12241c;color:#f2efe6;font:14px/1.35 system-ui,sans-serif;padding:10px 38px 10px 12px;border-radius:12px';
+    d.innerHTML='🔇 В этом браузере нет озвучки слов. Открой ссылку в Chrome или Safari — там слова будут звучать.<button aria-label="Закрыть" style="position:absolute;right:6px;top:6px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer">✕</button>';
+    d.querySelector('button').onclick=function(){d.remove()}; document.body.insertBefore(d,document.body.firstChild); });
+})();</script>
+<script>
+/* ═══ МАШКА ═══ рыже-белая кошка из «Над чертой»: моргает, машет хвостом, мурлычет */
+const Sound={ac:null,out:null,ensure(){try{if(!this.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  this.ac=new AC();const comp=this.ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=6;
+  this.out=this.ac.createGain();this.out.gain.value=1;this.out.connect(comp);comp.connect(this.ac.destination);}
+  if(this.ac.state==="suspended")this.ac.resume();return this.ac;}catch(e){return null;}}};
+let mkN = 0;
+/* moods: calm, grumpy, roll (eye-roll), happy, sleepy */
+function mashkaEyes(id, mood) {
+  const G = "#E0853F";
+  if (mood === "happy") return `<path d="M28.5 54 q6.5 -6.5 13 0 M58.5 54 q6.5 -6.5 13 0" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (mood === "sleepy") return `<path d="M28.5 52 q6.5 4 13 0 M58.5 52 q6.5 4 13 0" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/><text x="84" y="22" font-size="11" font-family="Comfortaa, sans-serif" fill="#8C9AA8" class="mk-z">z</text><text x="91" y="13" font-size="8" font-family="Comfortaa, sans-serif" fill="#8C9AA8" class="mk-z mk-z2">z</text>`;
+  const roll = mood === "roll", grumpy = mood === "grumpy";
+  const pupY = roll ? 49.2 : 54, pupR = roll ? "mk-roll" : "";
+  const lid = (cx, rot, cls) => `<g transform="rotate(${rot} ${cx} 46)"><rect class="${cls}" x="${cx - 9.5}" y="45.5" width="19" height="14" fill="${G}"/></g>`;
+  const lidCls = roll ? "mk-lid mk-lid-up" : "mk-lid";
+  const rot = grumpy ? 13 : 0;
+  let brows = "";
+  if (grumpy) brows = `<path d="M28.5 46.6 L42.5 50.2 M71.5 46.6 L57.5 50.2" stroke="#8C5A33" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  else if (roll) brows = `<path d="M29 43.5 q6 -3 12 0 M59 43.5 q6 -3 12 0" stroke="#8C5A33" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  return `<clipPath id="mkL${id}"><ellipse cx="35" cy="52" rx="6.6" ry="5.8"/></clipPath><clipPath id="mkR${id}"><ellipse cx="65" cy="52" rx="6.6" ry="5.8"/></clipPath>
+  <ellipse cx="35" cy="52" rx="6.6" ry="5.8" fill="#C9CF8C"/><ellipse cx="65" cy="52" rx="6.6" ry="5.8" fill="#C9CF8C"/>
+  <g class="${pupR}"><ellipse cx="36" cy="${pupY}" rx="2.3" ry="3.4" fill="#2A2A1F"/><ellipse cx="64" cy="${pupY}" rx="2.3" ry="3.4" fill="#2A2A1F"/>
+  <circle cx="37.4" cy="${pupY - 1.4}" r="1" fill="#FFF"/><circle cx="65.4" cy="${pupY - 1.4}" r="1" fill="#FFF"/></g>
+  <g clip-path="url(#mkL${id})">${lid(35, rot, lidCls)}</g><g clip-path="url(#mkR${id})">${lid(65, -rot, lidCls)}</g>${brows}`;
+}
+function mashkaHead(id, line, mood) {
+  mood = mood || "calm";
+  const ol = line ? 'stroke="#B9652B" stroke-width="1.5"' : '';
+  const mouth = mood === "happy" ? `<path d="M50 65.3 q-1 4 -5.5 3.6 M50 65.3 q1 4 5.5 3.6" stroke="#A07468" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+    : mood === "grumpy" ? `<path d="M46.4 69 q3.6 -2.6 7.2 0" stroke="#A07468" stroke-width="1.2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M50 65.3 q0 3 -3.6 3.3 M50 65.3 q0 3 3.6 3.3" stroke="#A07468" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  return `<g class="mk-ear-l"><path d="M19 47 L9 15 L41 30 Z" fill="#E0853F" ${ol} stroke-linejoin="round"/><path d="M22 41 L15 22 L35 31 Z" fill="#F3C2AA"/><path d="M15 24 l4 3 M17 29 l4 2" stroke="#FBF7F1" stroke-width="1" stroke-linecap="round"/></g>
+  <g class="mk-ear-r"><path d="M81 47 L91 15 L59 30 Z" fill="#E0853F" ${ol} stroke-linejoin="round"/><path d="M78 41 L85 22 L65 31 Z" fill="#F3C2AA"/><path d="M85 24 l-4 3 M83 29 l-4 2" stroke="#FBF7F1" stroke-width="1" stroke-linecap="round"/></g>
+  <ellipse cx="50" cy="57" rx="38" ry="28.5" fill="#FBF7F1"/>
+  <path d="M12.6 62 C11.5 42 26 28.6 46.5 28.4 C46.4 34 46.6 39 47 43 C44 47 42.5 52 41 57 C38 61 31 64 24 66 C18 66.5 14 65 12.6 62 Z" fill="#E0853F"/>
+  <path d="M87.6 60 C88.6 41 74 28.6 53.5 28.4 C53.6 34 53.4 39 53 43 C56 47 57.5 51 59 55.5 C62 58.5 69 60.5 76 61.5 C81.5 62 85.5 61.5 87.6 60 Z" fill="#E0853F"/>
+  ${line ? '<ellipse cx="50" cy="57" rx="38" ry="28.5" fill="none" stroke="#B9652B" stroke-width="1.5"/>' : ""}
+  <path d="M31 35 q4 3 8 1 M61 36 q4 2 8 -1" stroke="#C96F32" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${mashkaEyes(id, mood)}
+  <path d="M47 62 L53 62 L50 65.3 Z" fill="#EBB0AE" stroke="#CF9290" stroke-width=".8" stroke-linejoin="round"/>
+  ${mouth}
+  <g stroke="#C9BFB0" stroke-width=".9" stroke-linecap="round" opacity=".95"><path d="M40 65 L11 60 M40 67.5 L11 70 M41 69.5 L15 77 M60 65 L89 60 M60 67.5 L89 70 M59 69.5 L85 77"/></g>`;
+}
+function mashkaSVG(kind, mood) {
+  const id = ++mkN;
+  if (kind === "head") return `<svg class="mashka mk-head" viewBox="8 6 86 82" aria-hidden="true">${mashkaHead(id, true, mood)}</svg>`;
+  if (kind === "bag") return `<svg class="mashka mk-bag" viewBox="0 0 170 120" aria-hidden="true">
+    <g class="mk-tail"><path d="M128 102 C150 100 156 84 146 74" fill="none" stroke="#E0853F" stroke-width="10" stroke-linecap="round"/>
+    <path d="M146 74 c-3 -4 -8 -3 -9 1" fill="none" stroke="#F2B57F" stroke-width="7" stroke-linecap="round"/></g>
+    <path d="M30 56 L132 56 L136 118 L26 118 Z" fill="#B98A55"/>
+    <g transform="translate(31 -2) scale(.96)">${mashkaHead(id, false, mood)}</g>
+    <path d="M24 62 L134 62 L138 118 L22 118 Z" fill="#D2A66F"/>
+    <path d="M24 62 L34 70 L44 62 L54 70 L64 62 L74 70 L84 62 L94 70 L104 62 L114 70 L124 62 L134 70 L134 62 Z" fill="#E2BC88"/>
+    <path d="M40 84 H120 M44 98 H116" stroke="#BF925A" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="62" cy="64" rx="9" ry="5.5" fill="#FBF7F1" stroke="#E2D9CC"/><ellipse cx="96" cy="64" rx="9" ry="5.5" fill="#FBF7F1" stroke="#E2D9CC"/>
+    <text x="80" y="104" text-anchor="middle" font-size="10" font-family="Caveat, cursive" fill="#8A6236">шурх-шурх</text>
+  </svg>`;
+  return `<svg class="mashka mk-loaf" viewBox="0 0 170 120" aria-hidden="true">
+    <g class="mk-tail"><path d="M150 96 C170 92 168 112 140 112 C120 112 104 110 96 108" fill="none" stroke="#E0853F" stroke-width="11" stroke-linecap="round"/>
+    <path d="M152 96 c8 -1 12 4 6 9" fill="none" stroke="#F2B57F" stroke-width="7" stroke-linecap="round"/></g>
+    <clipPath id="mkBody${id}"><ellipse cx="102" cy="82" rx="58" ry="30"/></clipPath>
+    <ellipse cx="102" cy="82" rx="58" ry="30" fill="#FBF7F1"/>
+    <path clip-path="url(#mkBody${id})" d="M40 40 H170 V92 C150 80 128 74 104 74 C84 74 66 70 52 62 Z" fill="#E0853F"/>
+    <path d="M78 64 C94 62 112 66 126 74" stroke="#C96F32" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="102" cy="82" rx="58" ry="30" fill="none" stroke="#E6C3A2" stroke-width="1"/>
+    <ellipse cx="64" cy="90" rx="34" ry="22" fill="#FBF7F1"/>
+    <ellipse cx="52" cy="108" rx="12" ry="6.5" fill="#FBF7F1" stroke="#E2D9CC" stroke-width="1"/>
+    <ellipse cx="76" cy="109" rx="12" ry="6.5" fill="#FBF7F1" stroke="#E2D9CC" stroke-width="1"/>
+    <ellipse cx="47" cy="108" rx="5" ry="4" fill="#E0853F"/>
+    <g transform="translate(14 0) scale(1.02)">${mashkaHead(id, false, mood)}</g>
+    <path d="M38 81 Q65 99.5 92 81" fill="none" stroke="#E2D5C4" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+function purr() {
+  const ac = Sound.ensure(); if (!ac) return;
+  if (!Sound.brown) {
+    const len = Math.floor(ac.sampleRate * 2), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0); let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    Sound.brown = buf;
+  }
+  /* a soft, slow purr: breathy low noise pulsing about 20 times a second, out-breath and in-breath */
+  const t0 = ac.currentTime + 0.03;
+  [[0, 1.35, 1.6, 19], [1.5, 1.0, 0.9, 21.5], [2.65, 1.35, 1.5, 19]].forEach(([st, dur, vol, rate]) => {
+    const s0 = t0 + st, src = ac.createBufferSource(); src.buffer = Sound.brown; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 170; bp.Q.value = 0.8;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520;
+    const am = ac.createGain(); am.gain.value = 0.5; const lfo = ac.createOscillator(); lfo.type = "sine"; lfo.frequency.value = rate;
+    const lg = ac.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain);
+    const env = ac.createGain(); env.gain.setValueAtTime(0.0001, s0); env.gain.linearRampToValueAtTime(vol, s0 + 0.3); env.gain.setValueAtTime(vol, s0 + dur - 0.35); env.gain.linearRampToValueAtTime(0.0001, s0 + dur);
+    src.connect(bp); bp.connect(lp); lp.connect(am); am.connect(env); env.connect(Sound.out);
+    src.start(s0); lfo.start(s0); src.stop(s0 + dur + 0.05); lfo.stop(s0 + dur + 0.05);
+  });
+}
+const MK_TAP=["Мур. Ещё разок — и запомнишь.","Мяу. Это значит «ты молодец».","Я в пакете. Меня тут нет. Читай.",
+  "Make tea? Я бы лучше make рыбу.","Grapes? Двенадцать ягод? А мне двенадцать котлет.","Be busy — быть занятой. Я занята. Сплю.",
+  "Good luck на устном опросе!","Ты справишься. Я в тебя верю. Мур.","Фрр. Хватит гладить, читай письмо."];
+function mkTap(box){
+  purr();
+  const r=Math.random(), t=MK_TAP[Math.floor(Math.random()*MK_TAP.length)];
+  const pose=t.includes('пакете')?'bag':'loaf', mood=t.includes('закатывает')?'roll':t.startsWith('Фрр')?'grumpy':'calm';
+  box.querySelector('.mk-pic').innerHTML=mashkaSVG(pose,mood);
+  box.querySelector('.mk-say').textContent=t;
+}
+function cat(m,p){ if(!Store.catOn())return'';
+  const mood=m==='cheer'?'happy':(m||'calm');
+  return `<div class="cat mk" onclick="mkTap(this)">
+    <div class="mk-pic">${mashkaSVG('loaf',mood)}</div>
+    <div class="bubble"><b class="mk-name">Машка</b><span class="mk-say">${p}</span></div></div>`; }
+</script>
+<script>
+
+/* ═══ ДОМАШКА 5A ═══ Spotlight 6: Word List 5–6 и письмо на стр. 46. */
+const HW=[
+  {id:'words',t:'Вокабуляр 5A — к устному опросу',p:'Word List, стр. WL5–6 · 20 слов и выражений'},
+  {id:'letter',t:'Письмо — прочитать и перевести',p:'Учебник, стр. 46 · письмо Розы для Лиззи'}
+];
+const PARAS=[
+ {id:'B',en:"We are very busy at the moment. Dad is doing the last minute shopping. Mum is making a special dish, fried baby eels. They’re delicious, honest! Aunt Betsie is making tea for everyone and Grandma is doing the gardening. Clara and Steve are doing the washing-up. Steve’s also washing the grapes for tonight. In Spain, it’s good luck to eat twelve grapes at midnight on New Year’s Eve! As for the twins, they are making the decorations. They are excited. Spanish people call New Year’s Eve Nochevieja, which means the old night. This is because the 31st of December is the last night of the old year.",ru:"Мы сейчас очень заняты. Папа делает последние покупки. Мама готовит особенное блюдо — жареных мальков угря. Они очень вкусные, честно! Тётя Бетси заваривает чай для всех, а бабушка работает в саду. Клара и Стив моют посуду. Стив также моет виноград к сегодняшнему вечеру. В Испании считается, что съесть двенадцать виноградин в полночь под Новый год — к удаче! Что касается близнецов, они делают украшения. Они взволнованы. Испанцы называют канун Нового года Ночевьеха, что означает «старая ночь». Это потому, что 31 декабря — последняя ночь старого года."},
+ {id:'C',en:"How’s everything back in NY? I hope the weather isn’t too cold. Here in Madrid, everyone is getting ready to celebrate New Year’s Eve. The shops are full of people. They are buying presents and food. Council workers are decorating the streets and making preparations for tonight’s celebrations in the Plaza del Sol.",ru:"Как дела в Нью-Йорке? Надеюсь, погода не слишком холодная. Здесь, в Мадриде, все готовятся отмечать канун Нового года. Магазины полны людей. Они покупают подарки и еду. Работники городских служб украшают улицы и готовятся к сегодняшним празднованиям на площади Пуэрта-дель-Соль."},
+ {id:'A',en:"What about you? How are you spending New Year’s Eve? Whatever you are doing, have a wonderful time. I wish you and your family a Happy New Year.",ru:"А как ты? Как ты проводишь канун Нового года? Чем бы ты ни занималась, желаю тебе чудесно провести время. Желаю тебе и твоей семье счастливого Нового года."}
+];
+const CHUNKS=[
+ {id:'b1',p:'B',en:"We are very busy at the moment. Dad is doing the last minute shopping. Mum is making a special dish, fried baby eels. They’re delicious, honest!",ru:"Мы сейчас очень заняты. Папа делает последние покупки. Мама готовит особенное блюдо — жареных мальков угря. Они очень вкусные, честно!"},
+ {id:'b2',p:'B',en:"Aunt Betsie is making tea for everyone and Grandma is doing the gardening. Clara and Steve are doing the washing-up. Steve’s also washing the grapes for tonight.",ru:"Тётя Бетси заваривает чай для всех, а бабушка работает в саду. Клара и Стив моют посуду. Стив также моет виноград к сегодняшнему вечеру."},
+ {id:'b3',p:'B',en:"In Spain, it’s good luck to eat twelve grapes at midnight on New Year’s Eve! As for the twins, they are making the decorations. They are excited.",ru:"В Испании считается, что съесть двенадцать виноградин в полночь под Новый год — к удаче! Что касается близнецов, они делают украшения. Они взволнованы."},
+ {id:'b4',p:'B',en:"Spanish people call New Year’s Eve Nochevieja, which means the old night. This is because the 31st of December is the last night of the old year.",ru:"Испанцы называют канун Нового года Ночевьеха, что означает «старая ночь». Это потому, что 31 декабря — последняя ночь старого года."},
+ {id:'c1',p:'C',en:"How’s everything back in NY? I hope the weather isn’t too cold. Here in Madrid, everyone is getting ready to celebrate New Year’s Eve.",ru:"Как дела в Нью-Йорке? Надеюсь, погода не слишком холодная. Здесь, в Мадриде, все готовятся отмечать канун Нового года."},
+ {id:'c2',p:'C',en:"The shops are full of people. They are buying presents and food. Council workers are decorating the streets and making preparations for tonight’s celebrations in the Plaza del Sol.",ru:"Магазины полны людей. Они покупают подарки и еду. Работники городских служб украшают улицы и готовятся к сегодняшним празднованиям на площади Пуэрта-дель-Соль."},
+ {id:'a1',p:'A',en:"What about you? How are you spending New Year’s Eve? Whatever you are doing, have a wonderful time. I wish you and your family a Happy New Year.",ru:"А как ты? Как ты проводишь канун Нового года? Чем бы ты ни занималась, желаю тебе чудесно провести время. Желаю тебе и твоей семье счастливого Нового года."}
+];
+const QUESTIONS=[
+ {q:"Who is doing the last minute shopping?",ru:"Кто делает последние покупки?",opts:["Dad","Mum","Aunt Betsie"],a:0,why:"Dad is doing the last minute shopping."},
+ {q:"What special dish is Mum making?",ru:"Какое особенное блюдо готовит мама?",opts:["A cake","Fried baby eels","Tea"],a:1,why:"Mum is making fried baby eels."},
+ {q:"How many grapes do Spanish people eat at midnight?",ru:"Сколько виноградин испанцы едят в полночь?",opts:["Ten","Eleven","Twelve"],a:2,why:"They eat twelve grapes at midnight."},
+ {q:"What does Nochevieja mean?",ru:"Что означает слово Nochevieja?",opts:["The old night","The new year","The big celebration"],a:0,why:"Nochevieja means the old night."},
+ {q:"What are council workers decorating?",ru:"Что украшают работники городских служб?",opts:["The shops","The streets","The house"],a:1,why:"Council workers are decorating the streets."}
+];
+const MAKEDO=[
+ {tail:"the decorations",a:"make",ru:"делать украшения"},{tail:"the dusting",a:"do",ru:"вытирать пыль"},
+ {tail:"your homework",a:"do",ru:"делать домашнее задание"},{tail:"a phone call",a:"make",ru:"звонить по телефону"},
+ {tail:"the gardening",a:"do",ru:"заниматься садоводством"},{tail:"tea",a:"make",ru:"заваривать чай"},
+ {tail:"a special dish",a:"make",ru:"готовить особенное блюдо"},{tail:"the washing-up",a:"do",ru:"мыть посуду"},
+ {tail:"the shopping",a:"do",ru:"делать покупки"},{tail:"a cake",a:"make",ru:"печь торт"}
+];
+
+const Store={k:'hw-5a',
+ all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],translated:[],drafts:{},order:false,cat:true,speed:'normal',bonusBest:0,checkBest:0,...(d||{})};}catch(e){return {done:[],read:[],translated:[],drafts:{},order:false,cat:true,speed:'normal',bonusBest:0,checkBest:0};}},
+ set(p){try{localStorage.setItem(this.k,JSON.stringify({...this.all(),...p}));}catch(e){}},
+ isDone(id){return this.all().done.includes(id);},
+ mark(id,on=true){const d=this.all().done.filter(x=>x!==id);if(on)d.push(id);this.set({done:d});},
+ catOn(){return this.all().cat!==false;}
+};
+function wordsProgress(){try{
+ const d=JSON.parse(localStorage.getItem('sp6-5a')||'{}'),m=JSON.parse(localStorage.getItem('sp6-5a-m')||'null');
+ const picked=m&&Array.isArray(m.picked)&&m.picked.length?m.picked:null;
+ const n=Object.entries(d).filter(([k,w])=>w&&w.learned&&(!picked||picked.includes(k))).length;
+ return {n,of:picked?picked.length:20};
+}catch(e){return {n:0,of:20};}}
+function letterReady(){const s=Store.all();return s.order&&s.read.length===PARAS.length&&s.translated.length===CHUNKS.length;}
+const scene=document.getElementById('scene'),homeBtn=document.getElementById('home');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function enter(){window.scrollTo(0,0);}
+function bubble(mood,text){return cat(mood,text);}
+
+let VOICE=null,SPK=0;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>v.lang==='en-GB')||vs.find(v=>/^en/.test(v.lang))||null;}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}
+function stopSpeech(){SPK++;try{speechSynthesis.cancel();}catch(e){}}
+function say(text,onend){
+ const my=++SPK;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=Store.all().speed==='slow'?.62:Store.all().speed==='fast'?1.05:.82;
+ if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}if(onend){let fired=false;const fin=()=>{if(!fired&&my===SPK){fired=true;onend();}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(5000,text.split(/\s+/).length*950));}
+ speechSynthesis.speak(u);}catch(e){if(onend)setTimeout(onend,200);}
+}
+function sayParagraph(id){const p=PARAS.find(x=>x.id===id);if(p)say(p.en);}
+function sayAll(){let i=0;const next=()=>{if(i>=PARAS.length)return;say(PARAS[i++].en,next);};next();}
+function speedControl(){return `<div class="ctl" aria-label="Скорость озвучки">${[['slow','🐢 Медленно'],['normal','Обычно'],['fast','🐇 Быстро']].map(([k,t])=>`<button class="spd ${Store.all().speed===k?'on':''}" data-speed="${k}">${t}</button>`).join('')}</div>`;}
+function bindSpeed(){scene.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{Store.set({speed:b.dataset.speed});scene.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x===b));});}
+
+function home(){
+ stopSpeech();homeBtn.style.visibility='hidden';
+ const w=wordsProgress();if(w.n>=w.of&&w.of>0)Store.mark('words');if(letterReady())Store.mark('letter');
+ const S=Store.all(),nDone=S.done.length;
+ scene.innerHTML=`
+  <p class="eyebrow">Домашка · Spotlight 6 · 5a</p><h1>Festive time</h1>
+  <p class="sub">Праздники и приготовления. Задание: <b>WL5–6</b> выучить к устному опросу; <b>стр. 46</b> — письмо прочитать и перевести.</p>
+  <ul class="hw">${HW.map(h=>`<li class="${S.done.includes(h.id)?'ok':''}">
+   <button class="tick" data-id="${h.id}" aria-pressed="${S.done.includes(h.id)}" aria-label="Отметить: ${h.t}">${S.done.includes(h.id)?'✓':''}</button>
+   <div><b>${h.t}</b><small>${h.p}${h.id==='words'?` · выучено ${w.n} из ${w.of}`:` · абзацы ${S.order?'собраны':'не собраны'}, переведено ${S.translated.length} из ${CHUNKS.length}`}</small>
+   ${h.id==='words'?'<a class="go" href="slova-5a.html">Слова и устный опрос →</a>':'<button class="go" id="toLetter">Работать с письмом →</button>'}</div></li>`).join('')}</ul>
+  <div class="bonus"><h2>Ещё одно маленькое упражнение</h2><p>Упр. 1a на той же странице: выбери make или do для 10 выражений.${S.bonusBest?` Лучший результат: ${S.bonusBest} из 10.`:''}</p>
+   <button class="ghostbtn" id="toMakeDo" style="text-align:left;padding-left:0;color:var(--moss)">Make или do? →</button></div>
+  ${bubble(nDone===2?'happy':'calm',nDone===2?'Домашка готова! Слова повторены, письмо переведено. Ты потрудилась — мур-р!':nDone?'Один пункт уже готов. Второй сделаем по маленьким шагам.':'Начни с пяти слов или с одного абзаца. Не надо делать всё сразу.')}`;
+ scene.querySelectorAll('.tick').forEach(b=>b.onclick=()=>{const id=b.dataset.id;Store.mark(id,!Store.isDone(id));if(Store.isDone(id))purr();home();});
+ document.getElementById('toLetter').onclick=letter;document.getElementById('toMakeDo').onclick=makeDoStart;enter();
+}
+function letter(){if(!Store.all().order)orderScreen();else reading();}
+function orderScreen(){
+ stopSpeech();homeBtn.style.visibility='visible';const chosen=[];
+ scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · упр. 2b</p><h1>Собери письмо</h1>
+  <p class="sub">В учебнике абзацы обозначены A, B и C, но стоят не по порядку. Нажимай на них в том порядке, в котором они должны идти в письме.</p>
+  <p class="feedback" id="fb">Подсказка: сначала Роза рассказывает о своей семье, потом — о городе, а в конце спрашивает о Лиззи.</p><div id="cards"></div>
+  ${bubble('calm','Ищем не случайный порядок, а логику рассказа. Семья → Мадрид → вопрос и пожелания.')}`;
+ const cards=scene.querySelector('#cards');
+ function draw(){cards.innerHTML=['A','B','C'].map(id=>{const p=PARAS.find(x=>x.id===id);return `<button class="ordercard ${chosen.includes(id)?'ok':''}" data-id="${id}"><span class="paralabel">Абзац ${id}${chosen.includes(id)?` · место ${chosen.indexOf(id)+1}`:''}</span><span class="en2">${p.en}</span></button>`;}).join('');
+  cards.querySelectorAll('.ordercard').forEach(b=>b.onclick=()=>pick(b));}
+ function pick(b){const id=b.dataset.id,expected=['B','C','A'][chosen.length],fb=document.getElementById('fb');
+  if(id===expected){chosen.push(id);fb.textContent=chosen.length===3?'Верно: B → C → A. Письмо собрано!':'Хорошо. Что Роза напишет дальше?';draw();if(chosen.length===3){Store.set({order:true});const nx=document.createElement('button');nx.className='next';nx.id='readNext';nx.textContent='Читать письмо →';nx.onclick=reading;cards.appendChild(nx);purr();}}
+  else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350);fb.textContent='Пока не подходит. Прочитай начало каждого абзаца и попробуй другой.';}}
+ draw();enter();
+}
+function reading(){
+ stopSpeech();homeBtn.style.visibility='visible';const S=Store.all();
+ scene.innerHTML=`<p class="eyebrow">Письмо · читаем вслух</p><h1>Season’s greetings</h1>
+  <div class="minihead"><b>From:</b> Rosa · <b>To:</b> Lizzie<br><b>Subject:</b> Season’s greetings<br><b>Dear Lizzie,</b></div>
+  ${speedControl()}<div class="ctl"><button class="speak" id="all">🔊 Послушать всё письмо</button><button class="spd" id="stop">■ Стоп</button></div>
+  ${PARAS.map(p=>`<div class="readcard ${S.read.includes(p.id)?'ok':''}" data-card="${p.id}"><span class="paralabel">Абзац ${p.id}</span><span class="en2">${p.en}</span>
+   <div class="actions"><button class="speak" data-say="${p.id}">🔊 Слушать</button><button class="readok" data-read="${p.id}">${S.read.includes(p.id)?'✓ Прочитано вслух':'Я прочитала вслух'}</button></div></div>`).join('')}
+  <div class="minihead"><b>All the best!</b><br>Rosa</div>
+  <p class="sub">Прочитано вслух: ${S.read.length} из ${PARAS.length}. Слушай, повторяй за голосом, затем читай сама.</p>
+  <button class="next" id="toTr">Переводить по частям →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>sayParagraph(b.dataset.say));
+ scene.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>{const id=b.dataset.read,s=Store.all(),read=s.read.includes(id)?s.read.filter(x=>x!==id):[...s.read,id];Store.set({read});if(read.includes(id))purr();if(letterReady())Store.mark('letter');reading();});
+ document.getElementById('all').onclick=sayAll;document.getElementById('stop').onclick=stopSpeech;document.getElementById('toTr').onclick=translateStart;document.getElementById('backHome').onclick=home;bindSpeed();enter();
+}
+let TI=0,revealed=false;
+function translateStart(){const s=Store.all();const first=CHUNKS.findIndex(c=>!s.translated.includes(c.id));TI=first<0?0:first;translateStep();}
+function translateStep(){
+ stopSpeech();homeBtn.style.visibility='visible';revealed=false;const c=CHUNKS[TI],S=Store.all(),done=S.translated.includes(c.id);
+ scene.innerHTML=`<p class="eyebrow">Письмо · перевод ${TI+1} из ${CHUNKS.length} · абзац ${c.p}</p><h1>Сначала переведи сама</h1>
+  <div class="stepdots">${CHUNKS.map((x,i)=>`<button class="stepdot ${S.translated.includes(x.id)?'done':''} ${i===TI?'now':''}" data-i="${i}" aria-label="Часть ${i+1}">${i+1}</button>`).join('')}</div>
+  <div class="readcard"><span class="en2">${c.en}</span><div class="actions"><button class="speak" id="sp">🔊 Послушать</button></div></div>
+  <p class="sub">Напиши свой перевод или скажи его маме вслух. Потом открой образец и сравни.</p>
+  <textarea class="transinput" id="draft" placeholder="Мой перевод…">${esc(S.drafts[c.id]||'')}</textarea>
+  <button class="next" id="reveal">Сверить перевод</button><div id="answer"></div>
+  <button class="ghostbtn" id="backRead">← Вернуться к чтению</button>`;
+ const draft=document.getElementById('draft');draft.oninput=()=>{const s=Store.all();Store.set({drafts:{...s.drafts,[c.id]:draft.value}});};
+ document.getElementById('sp').onclick=()=>say(c.en);document.getElementById('reveal').onclick=showTranslation;
+ scene.querySelectorAll('.stepdot').forEach(b=>b.onclick=()=>{TI=+b.dataset.i;translateStep();});document.getElementById('backRead').onclick=reading;enter();
+}
+function showTranslation(){
+ if(revealed)return;revealed=true;const c=CHUNKS[TI],S=Store.all(),done=S.translated.includes(c.id),box=document.getElementById('answer');
+ box.innerHTML=`<div class="modelru"><b>Образец перевода</b><br>${c.ru}</div><p class="smallnote">Слова могут отличаться — важно передать смысл. Найди, что совпало, а что стоит повторить.</p>
+  <div class="btnrow"><button class="next alt" id="know">${done?'✓ Эта часть отмечена':'✓ Я перевела'}</button><button class="next" id="later" style="background:var(--chalk);color:var(--ink)">Ещё повторить →</button></div>
+  ${S.translated.length===CHUNKS.length?'<button class="next" id="finishTr">Проверить понимание письма →</button>':''}`;
+ document.getElementById('know').onclick=()=>{const s=Store.all();Store.set({translated:[...new Set([...s.translated,c.id])]});if(letterReady())Store.mark('letter');purr();const next=CHUNKS.findIndex(x=>!Store.all().translated.includes(x.id));if(next<0)translationDone();else{TI=next;translateStep();}};
+ document.getElementById('later').onclick=()=>{TI=(TI+1)%CHUNKS.length;translateStep();};
+ const fin=document.getElementById('finishTr');if(fin)fin.onclick=checkStart;
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function translationDone(){
+ Store.mark('letter');scene.innerHTML=`<p class="eyebrow">Письмо · перевод</p><h1>Всё письмо переведено!</h1>
+  ${bubble('happy','Ты прошла весь текст по маленьким частям. Теперь проверим, что осталось в памяти.')}
+  <button class="next" id="check">Проверить понимание →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('check').onclick=checkStart;document.getElementById('backHome').onclick=home;enter();
+}
+let QI=0,QSCORE=0;
+function checkStart(){stopSpeech();homeBtn.style.visibility='visible';QI=0;QSCORE=0;checkStep();}
+function checkStep(){
+ if(QI>=QUESTIONS.length)return checkDone();const q=QUESTIONS[QI];let locked=false;
+ scene.innerHTML=`<p class="eyebrow">Понимание письма · ${QI+1} из ${QUESTIONS.length}</p><h1>${q.q}</h1><p class="sub">${q.ru}</p>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><p class="feedback" id="fb"></p><div id="nextBox"></div>
+  <button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const i=+b.dataset.i,ok=i===q.a;if(ok){QSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`.opt[data-i="${q.a}"]`).classList.add('right');
+  scene.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('fb').textContent=(ok?'Верно. ':'Посмотри в письме: ')+q.why;
+  const nx=document.createElement('button');nx.className='next';nx.textContent=QI===QUESTIONS.length-1?'Результат →':'Дальше →';nx.onclick=()=>{QI++;checkStep();};document.getElementById('nextBox').appendChild(nx);});
+ document.getElementById('backHome').onclick=home;enter();
+}
+function checkDone(){
+ const best=Math.max(Store.all().checkBest||0,QSCORE);Store.set({checkBest:best});
+ scene.innerHTML=`<p class="eyebrow">Понимание письма</p><h1>${QSCORE} из ${QUESTIONS.length}</h1>
+  ${bubble(QSCORE===5?'happy':'calm',QSCORE===5?'Все ответы верные. Ты не просто перевела — ты поняла письмо. Мур!':'Уже хорошо. Открой письмо ещё раз, найди нужные строки и попробуй снова.')}
+  <button class="next" id="again">Пройти ещё раз</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('again').onclick=checkStart;document.getElementById('backHome').onclick=home;enter();
+}
+let MI=0,MSCORE=0;
+function makeDoStart(){stopSpeech();homeBtn.style.visibility='visible';MI=0;MSCORE=0;makeDoStep();}
+function makeDoStep(){
+ if(MI>=MAKEDO.length)return makeDoDone();const item=MAKEDO[MI];let locked=false;
+ scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · упр. 1a · ${MI+1} из ${MAKEDO.length}</p><h1>Make или do?</h1>
+  <div class="bigprompt">____ ${item.tail}</div><div class="pair"><button data-v="make">make</button><button data-v="do">do</button></div>
+  <p class="feedback" id="fb"></p><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const v=b.dataset.v,ok=v===item.a;if(ok){MSCORE++;purr();}else b.style.background='var(--clay)';scene.querySelector(`[data-v="${item.a}"]`).style.background='var(--moss)';
+  document.getElementById('fb').textContent=`${item.a} ${item.tail} — ${item.ru}.`;say(`${item.a} ${item.tail}`);
+  const nx=document.createElement('button');nx.className='next';nx.textContent=MI===MAKEDO.length-1?'Результат →':'Дальше →';nx.onclick=()=>{MI++;makeDoStep();};document.getElementById('nextBox').appendChild(nx);});
+ document.getElementById('backHome').onclick=home;enter();
+}
+function makeDoDone(){
+ const best=Math.max(Store.all().bonusBest||0,MSCORE);Store.set({bonusBest:best});
+ scene.innerHTML=`<p class="eyebrow">Make или do?</p><h1>${MSCORE} из ${MAKEDO.length}</h1>
+  <p class="sub"><b>do</b> — домашние дела и работа: do the shopping, do the washing-up.<br><b>make</b> — создаём или готовим: make tea, make a cake, make the decorations.</p>
+  ${bubble(MSCORE===10?'happy':'calm',MSCORE===10?'Все десять! Теперь make и do не перепутаются.':'Ошибки показывают, что повторить. Ещё один короткий заход — и получится лучше.')}
+  <button class="next" id="again">Ещё раз</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('again').onclick=makeDoStart;document.getElementById('backHome').onclick=home;enter();
+}
+
+homeBtn.onclick=home;
+const cb=document.getElementById('catBtn');
+function paintCat(){cb.innerHTML=mashkaSVG('head','calm');cb.classList.toggle('off',!Store.catOn());}
+cb.onclick=()=>{Store.set({cat:!Store.catOn()});paintCat();home();};
+paintCat();
+(function start(){const h=(location.hash||'').slice(1);if(h==='letter')letter();else if(h==='translate')translateStart();else if(h==='makedo')makeDoStart();else home();})();
+
+</script>
+</body>
+</html>
