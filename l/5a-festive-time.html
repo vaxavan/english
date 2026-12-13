@@ -174,6 +174,13 @@ main{justify-content:flex-start}
 .readcard .actions .speak,.readcard .actions .spd{margin:0}
 .readcard .actions .readok{margin-left:auto;background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 13px;font:13px/1 system-ui,sans-serif}
 .readcard.ok .readok{background:var(--moss);color:#fff}
+.sentrow{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.sentrow:first-of-type{border-top:0}
+.sentrow .pl{width:38px;height:38px;font-size:14px}
+.sentrow .en2{font-size:20px;line-height:1.42}
+.sentrow .ru2{font-size:15px;margin-top:5px}
+.sentnum{display:inline-block;min-width:24px;font:12px/1.4 system-ui,sans-serif;color:var(--dim)}
+.helper{border-bottom:1px dashed var(--moss);cursor:pointer}
 .paralabel{display:inline-block;font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .ordercard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:10px 0;transition:opacity .2s,border-color .2s}
 .ordercard.ok{border-color:var(--moss);background:#f4f9f5;opacity:.65;pointer-events:none}
@@ -335,28 +342,55 @@ function cat(m,p){ if(!Store.catOn())return'';
 /* ═══ ДОМАШКА 5A ═══ Spotlight 6: Word List 5–6 и письмо на стр. 46. */
 const HW=[
   {id:'words',t:'Вокабуляр 5A — к устному опросу',p:'Word List, стр. WL5–6 · 20 слов и выражений'},
-  {id:'letter',t:'Письмо — прочитать и перевести',p:'Учебник, стр. 46 · письмо Розы для Лиззи'}
+  {id:'letter',t:'Письмо — послушать, прочитать и понять',p:'Учебник, стр. 46 · письмо Розы для Лиззи'}
 ];
+/* Для первого чтения письмо уже стоит в связном порядке: B → C → A.
+   Никакой перестановки и самостоятельного письменного перевода до чтения. */
 const PARAS=[
- {id:'B',en:"We are very busy at the moment. Dad is doing the last minute shopping. Mum is making a special dish, fried baby eels. They’re delicious, honest! Aunt Betsie is making tea for everyone and Grandma is doing the gardening. Clara and Steve are doing the washing-up. Steve’s also washing the grapes for tonight. In Spain, it’s good luck to eat twelve grapes at midnight on New Year’s Eve! As for the twins, they are making the decorations. They are excited. Spanish people call New Year’s Eve Nochevieja, which means the old night. This is because the 31st of December is the last night of the old year.",ru:"Мы сейчас очень заняты. Папа делает последние покупки. Мама готовит особенное блюдо — жареных мальков угря. Они очень вкусные, честно! Тётя Бетси заваривает чай для всех, а бабушка работает в саду. Клара и Стив моют посуду. Стив также моет виноград к сегодняшнему вечеру. В Испании считается, что съесть двенадцать виноградин в полночь под Новый год — к удаче! Что касается близнецов, они делают украшения. Они взволнованы. Испанцы называют канун Нового года Ночевьеха, что означает «старая ночь». Это потому, что 31 декабря — последняя ночь старого года."},
- {id:'C',en:"How’s everything back in NY? I hope the weather isn’t too cold. Here in Madrid, everyone is getting ready to celebrate New Year’s Eve. The shops are full of people. They are buying presents and food. Council workers are decorating the streets and making preparations for tonight’s celebrations in the Plaza del Sol.",ru:"Как дела в Нью-Йорке? Надеюсь, погода не слишком холодная. Здесь, в Мадриде, все готовятся отмечать канун Нового года. Магазины полны людей. Они покупают подарки и еду. Работники городских служб украшают улицы и готовятся к сегодняшним празднованиям на площади Пуэрта-дель-Соль."},
- {id:'A',en:"What about you? How are you spending New Year’s Eve? Whatever you are doing, have a wonderful time. I wish you and your family a Happy New Year.",ru:"А как ты? Как ты проводишь канун Нового года? Чем бы ты ни занималась, желаю тебе чудесно провести время. Желаю тебе и твоей семье счастливого Нового года."}
+ {id:'B',label:'1 · Семья Розы',s:[
+  {en:"We are very busy at the moment.",ru:"Мы сейчас очень заняты."},
+  {en:"Dad is doing the last minute shopping.",ru:"Папа делает последние покупки."},
+  {en:"Mum is making a special dish, fried baby eels.",ru:"Мама готовит особенное блюдо — жареных мальков угря."},
+  {en:"They’re delicious, honest!",ru:"Они очень вкусные, честно!"},
+  {en:"Aunt Betsie is making tea for everyone and Grandma is doing the gardening.",ru:"Тётя Бетси заваривает чай для всех, а бабушка работает в саду."},
+  {en:"Clara and Steve are doing the washing-up.",ru:"Клара и Стив моют посуду."},
+  {en:"Steve’s also washing the grapes for tonight.",ru:"Стив также моет виноград к сегодняшнему вечеру."},
+  {en:"In Spain, it’s good luck to eat twelve grapes at midnight on New Year’s Eve!",ru:"В Испании считается, что съесть двенадцать виноградин в полночь под Новый год — к удаче!"},
+  {en:"As for the twins, they are making the decorations.",ru:"Что касается близнецов, они делают украшения."},
+  {en:"They are excited.",ru:"Они взволнованы."},
+  {en:"Spanish people call New Year’s Eve Nochevieja, which means the old night.",ru:"Испанцы называют канун Нового года Ночевьеха, что означает «старая ночь»."},
+  {en:"This is because the 31st of December is the last night of the old year.",ru:"Это потому, что 31 декабря — последняя ночь старого года."}
+ ]},
+ {id:'C',label:'2 · Мадрид готовится к празднику',s:[
+  {en:"How’s everything back in NY?",ru:"Как дела в Нью-Йорке?"},
+  {en:"I hope the weather isn’t too cold.",ru:"Надеюсь, погода не слишком холодная."},
+  {en:"Here in Madrid, everyone is getting ready to celebrate New Year’s Eve.",ru:"Здесь, в Мадриде, все готовятся отмечать канун Нового года."},
+  {en:"The shops are full of people.",ru:"Магазины полны людей."},
+  {en:"They are buying presents and food.",ru:"Они покупают подарки и еду."},
+  {en:"Council workers are decorating the streets and making preparations for tonight’s celebrations in the Plaza del Sol.",ru:"Работники городских служб украшают улицы и готовятся к сегодняшним празднованиям на площади Пуэрта-дель-Соль."}
+ ]},
+ {id:'A',label:'3 · Вопрос и пожелания',s:[
+  {en:"What about you?",ru:"А как ты?"},
+  {en:"How are you spending New Year’s Eve?",ru:"Как ты проводишь канун Нового года?"},
+  {en:"Whatever you are doing, have a wonderful time.",ru:"Чем бы ты ни занималась, желаю тебе чудесно провести время."},
+  {en:"I wish you and your family a Happy New Year.",ru:"Желаю тебе и твоей семье счастливого Нового года."}
+ ]}
 ];
-const CHUNKS=[
- {id:'b1',p:'B',en:"We are very busy at the moment. Dad is doing the last minute shopping. Mum is making a special dish, fried baby eels. They’re delicious, honest!",ru:"Мы сейчас очень заняты. Папа делает последние покупки. Мама готовит особенное блюдо — жареных мальков угря. Они очень вкусные, честно!"},
- {id:'b2',p:'B',en:"Aunt Betsie is making tea for everyone and Grandma is doing the gardening. Clara and Steve are doing the washing-up. Steve’s also washing the grapes for tonight.",ru:"Тётя Бетси заваривает чай для всех, а бабушка работает в саду. Клара и Стив моют посуду. Стив также моет виноград к сегодняшнему вечеру."},
- {id:'b3',p:'B',en:"In Spain, it’s good luck to eat twelve grapes at midnight on New Year’s Eve! As for the twins, they are making the decorations. They are excited.",ru:"В Испании считается, что съесть двенадцать виноградин в полночь под Новый год — к удаче! Что касается близнецов, они делают украшения. Они взволнованы."},
- {id:'b4',p:'B',en:"Spanish people call New Year’s Eve Nochevieja, which means the old night. This is because the 31st of December is the last night of the old year.",ru:"Испанцы называют канун Нового года Ночевьеха, что означает «старая ночь». Это потому, что 31 декабря — последняя ночь старого года."},
- {id:'c1',p:'C',en:"How’s everything back in NY? I hope the weather isn’t too cold. Here in Madrid, everyone is getting ready to celebrate New Year’s Eve.",ru:"Как дела в Нью-Йорке? Надеюсь, погода не слишком холодная. Здесь, в Мадриде, все готовятся отмечать канун Нового года."},
- {id:'c2',p:'C',en:"The shops are full of people. They are buying presents and food. Council workers are decorating the streets and making preparations for tonight’s celebrations in the Plaza del Sol.",ru:"Магазины полны людей. Они покупают подарки и еду. Работники городских служб украшают улицы и готовятся к сегодняшним празднованиям на площади Пуэрта-дель-Соль."},
- {id:'a1',p:'A',en:"What about you? How are you spending New Year’s Eve? Whatever you are doing, have a wonderful time. I wish you and your family a Happy New Year.",ru:"А как ты? Как ты проводишь канун Нового года? Чем бы ты ни занималась, желаю тебе чудесно провести время. Желаю тебе и твоей семье счастливого Нового года."}
+const SENTS=[];
+PARAS.forEach(p=>p.s.forEach(x=>SENTS.push({...x,id:'s'+(SENTS.length+1),p:p.id,n:SENTS.length+1})));
+const KEYPHRASES=[
+ ["at the moment","сейчас, в данный момент"],["last minute shopping","последние покупки перед праздником"],
+ ["fried baby eels","жареные мальки угря"],["do the washing-up","мыть посуду"],
+ ["Council workers","работники городских служб"],["make preparations","готовиться, делать приготовления"],
+ ["Nochevieja","канун Нового года в Испании, буквально «старая ночь»"]
 ];
+const TEST_READING="This is a picture of my brother at his birthday party. His name is Paul and in this picture he is wearing his favourite T-shirt and a party hat. Our house is full of decorations and Paul is having a great time. He is blowing a party horn and drinking some orange juice. His friends are eating sandwiches and everybody is listening to happy music. You can’t see our parents in this picture because they are in the kitchen. They are making all the food and drinks.";
 const QUESTIONS=[
- {q:"Who is doing the last minute shopping?",ru:"Кто делает последние покупки?",opts:["Dad","Mum","Aunt Betsie"],a:0,why:"Dad is doing the last minute shopping."},
- {q:"What special dish is Mum making?",ru:"Какое особенное блюдо готовит мама?",opts:["A cake","Fried baby eels","Tea"],a:1,why:"Mum is making fried baby eels."},
- {q:"How many grapes do Spanish people eat at midnight?",ru:"Сколько виноградин испанцы едят в полночь?",opts:["Ten","Eleven","Twelve"],a:2,why:"They eat twelve grapes at midnight."},
- {q:"What does Nochevieja mean?",ru:"Что означает слово Nochevieja?",opts:["The old night","The new year","The big celebration"],a:0,why:"Nochevieja means the old night."},
- {q:"What are council workers decorating?",ru:"Что украшают работники городских служб?",opts:["The shops","The streets","The house"],a:1,why:"Council workers are decorating the streets."}
+ {q:"What kind of hat is Paul wearing?",ru:"Какая шапка на Поле?",opts:["A party hat","A cap","A helmet"],a:0,why:"He is wearing a party hat."},
+ {q:"What is Paul drinking?",ru:"Что пьёт Пол?",opts:["Apple juice","Orange juice","Tea"],a:1,why:"He is drinking some orange juice."},
+ {q:"What are Paul’s friends eating?",ru:"Что едят друзья Пола?",opts:["Sandwiches","A cake","Grapes"],a:0,why:"His friends are eating sandwiches."},
+ {q:"What is everybody listening to?",ru:"Что все слушают?",opts:["A story","Happy music","The radio news"],a:1,why:"Everybody is listening to happy music."},
+ {q:"Where are Paul’s parents?",ru:"Где родители Пола?",opts:["In the garden","In the living room","In the kitchen"],a:2,why:"They are in the kitchen."}
 ];
 const MAKEDO=[
  {tail:"the decorations",a:"make",ru:"делать украшения"},{tail:"the dusting",a:"do",ru:"вытирать пыль"},
@@ -367,7 +401,7 @@ const MAKEDO=[
 ];
 
 const Store={k:'hw-5a',
- all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],translated:[],drafts:{},order:false,cat:true,speed:'normal',bonusBest:0,checkBest:0,...(d||{})};}catch(e){return {done:[],read:[],translated:[],drafts:{},order:false,cat:true,speed:'normal',bonusBest:0,checkBest:0};}},
+ all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,ru:true,...(d||{})};}catch(e){return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,ru:true};}},
  set(p){try{localStorage.setItem(this.k,JSON.stringify({...this.all(),...p}));}catch(e){}},
  isDone(id){return this.all().done.includes(id);},
  mark(id,on=true){const d=this.all().done.filter(x=>x!==id);if(on)d.push(id);this.set({done:d});},
@@ -379,7 +413,7 @@ function wordsProgress(){try{
  const n=Object.entries(d).filter(([k,w])=>w&&w.learned&&(!picked||picked.includes(k))).length;
  return {n,of:picked?picked.length:20};
 }catch(e){return {n:0,of:20};}}
-function letterReady(){const s=Store.all();return s.order&&s.read.length===PARAS.length&&s.translated.length===CHUNKS.length;}
+function letterReady(){const s=Store.all();return PARAS.every(p=>s.read.includes(p.id));}
 const scene=document.getElementById('scene'),homeBtn=document.getElementById('home');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function enter(){window.scrollTo(0,0);}
@@ -394,10 +428,87 @@ function say(text,onend){
  if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}if(onend){let fired=false;const fin=()=>{if(!fired&&my===SPK){fired=true;onend();}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(5000,text.split(/\s+/).length*950));}
  speechSynthesis.speak(u);}catch(e){if(onend)setTimeout(onend,200);}
 }
-function sayParagraph(id){const p=PARAS.find(x=>x.id===id);if(p)say(p.en);}
-function sayAll(){let i=0;const next=()=>{if(i>=PARAS.length)return;say(PARAS[i++].en,next);};next();}
+function sayParagraph(id){const p=PARAS.find(x=>x.id===id);if(p)say(p.s.map(x=>x.en).join(' '));}
+function saySentence(id){const s=SENTS.find(x=>x.id===id);if(s)say(s.en);}
+function sayAll(){let i=0;const next=()=>{if(i>=PARAS.length)return;const p=PARAS[i++];say(p.s.map(x=>x.en).join(' '),next);};next();}
 function speedControl(){return `<div class="ctl" aria-label="Скорость озвучки">${[['slow','🐢 Медленно'],['normal','Обычно'],['fast','🐇 Быстро']].map(([k,t])=>`<button class="spd ${Store.all().speed===k?'on':''}" data-speed="${k}">${t}</button>`).join('')}</div>`;}
 function bindSpeed(){scene.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{Store.set({speed:b.dataset.speed});scene.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x===b));});}
+
+/* Как в 4B: нажатие на слово — перевод, транскрипция, голос и личный словарик. */
+const GL={
+ "a":["артикль: один, какой-то","ə"],"about":["о, про; what about…? — как насчёт…?","əˈbaʊt"],"all":["все, всё","ɔːl"],"also":["тоже, также","ˈɔːlsəʊ"],
+ "and":["и","ænd"],"are":["есть — to be для you, we, they","ɑː"],"as":["as for… — что касается…","æz"],"at":["в; at the moment — сейчас","æt"],
+ "aunt":["тётя","ɑːnt"],"baby":["малыш; baby eels — мальки угря","ˈbeɪbi"],"back":["обратно; back in NY — снова в Нью-Йорке","bæk"],
+ "because":["потому что","bɪˈkɒz"],"betsie":["Бетси (имя)","ˈbetsi"],"birthday":["день рождения","ˈbɜːθdeɪ"],"blowing":["дует; to blow — дуть","ˈbləʊɪŋ"],
+ "brother":["брат","ˈbrʌðə"],"busy":["занятый","ˈbɪzi"],"buying":["покупают; to buy — покупать","ˈbaɪɪŋ"],"call":["называют; звонить","kɔːl"],
+ "can't":["не могу, не можешь (= cannot)","kɑːnt"],"celebrate":["праздновать, отмечать","ˈselɪbreɪt"],"celebrations":["празднования","ˌselɪˈbreɪʃənz"],
+ "clara":["Клара (имя)","ˈklɑːrə"],"cold":["холодный, холодно","kəʊld"],"council":["городской совет; council workers — работники городских служб","ˈkaʊnsəl"],
+ "dad":["папа","dæd"],"december":["декабрь","dɪˈsembə"],"decorating":["украшают; to decorate — украшать","ˈdekəreɪtɪŋ"],
+ "decorations":["украшения","ˌdekəˈreɪʃənz"],"del":["исп.: из; Plaza del Sol — название площади","del"],"delicious":["очень вкусный","dɪˈlɪʃəs"],
+ "dish":["блюдо","dɪʃ"],"doing":["делают; to do — делать","ˈduːɪŋ"],"drinking":["пьёт; to drink — пить","ˈdrɪŋkɪŋ"],"drinks":["напитки","drɪŋks"],
+ "eat":["есть, кушать","iːt"],"eating":["едят; to eat — есть","ˈiːtɪŋ"],"eels":["угри","iːlz"],"eve":["канун; New Year’s Eve — канун Нового года","iːv"],
+ "everybody":["все","ˈevribɒdi"],"everyone":["все, каждый","ˈevriwʌn"],"everything":["всё","ˈevriθɪŋ"],"excited":["взволнованный, радостно ожидающий","ɪkˈsaɪtɪd"],
+ "family":["семья","ˈfæməli"],"favourite":["любимый","ˈfeɪvərɪt"],"food":["еда","fuːd"],"for":["для, ради; as for — что касается","fɔː"],
+ "fried":["жареный","fraɪd"],"friends":["друзья","frendz"],"full":["полный; full of people — полный людей","fʊl"],"gardening":["работа в саду","ˈɡɑːdənɪŋ"],
+ "getting":["getting ready — готовиться","ˈɡetɪŋ"],"good":["хороший; good luck — к удаче","ɡʊd"],"grandma":["бабушка","ˈɡrænmɑː"],"grapes":["виноград","ɡreɪps"],
+ "great":["отличный, замечательный","ɡreɪt"],"happy":["счастливый; Happy New Year — с Новым годом","ˈhæpi"],"hat":["шапка, головной убор","hæt"],
+ "have":["иметь; have a wonderful time — чудесно провести время","hæv"],"having":["having a great time — отлично проводит время","ˈhævɪŋ"],"he":["он","hiː"],"here":["здесь","hɪə"],"his":["его","hɪz"],
+ "honest":["честно, правда","ˈɒnɪst"],"hope":["надеяться; I hope — надеюсь","həʊp"],"horn":["party horn — праздничный дудочек, свистулька","hɔːn"],
+ "house":["дом","haʊs"],"how":["как","haʊ"],"how's":["как (= how is)","haʊz"],"i":["я","aɪ"],"in":["в","ɪn"],"is":["есть — to be для he, she, it","ɪz"],
+ "isn't":["не (= is not)","ˈɪzənt"],"it's":["это (= it is)","ɪts"],"juice":["сок","dʒuːs"],"kind":["тип, вид; what kind of…? — какой…?","kaɪnd"],
+ "kitchen":["кухня","ˈkɪtʃɪn"],"last":["последний","lɑːst"],"listening":["listening to — слушают","ˈlɪsənɪŋ"],"luck":["удача","lʌk"],"madrid":["Мадрид","məˈdrɪd"],
+ "making":["делают, готовят; to make — делать","ˈmeɪkɪŋ"],"means":["означает","miːnz"],"midnight":["полночь","ˈmɪdnaɪt"],"minute":["минута; last minute — в последний момент","ˈmɪnɪt"],
+ "moment":["момент; at the moment — сейчас","ˈməʊmənt"],"mum":["мама","mʌm"],"music":["музыка","ˈmjuːzɪk"],"my":["мой","maɪ"],"name":["имя","neɪm"],
+ "new":["новый","njuː"],"night":["ночь","naɪt"],"nochevieja":["Ночевьеха — канун Нового года в Испании, «старая ночь»","ˌno.tʃeˈβje.xa"],"ny":["Нью-Йорк","ˌen ˈwaɪ"],
+ "of":["из, о; of December — декабря","ɒv"],"old":["старый","əʊld"],"on":["в, на; on New Year’s Eve — в канун Нового года","ɒn"],"orange":["апельсиновый","ˈɒrɪndʒ"],
+ "our":["наш","aʊə"],"parents":["родители","ˈpeərənts"],"party":["праздник, вечеринка","ˈpɑːti"],"paul":["Пол (имя)","pɔːl"],"paul's":["Пола; Пол + is/has","pɔːlz"],
+ "people":["люди","piːpəl"],"picture":["фотография, картинка","ˈpɪktʃə"],"plaza":["площадь (испанское слово)","ˈplɑːzə"],"preparations":["приготовления","ˌprepəˈreɪʃənz"],
+ "presents":["подарки","ˈprezənts"],"ready":["готовый; get ready — готовиться","ˈredi"],"sandwiches":["бутерброды, сэндвичи","ˈsænwɪdʒɪz"],"see":["видеть","siː"],
+ "shirt":["рубашка; T-shirt — футболка","ʃɜːt"],"shopping":["покупки; do the shopping — делать покупки","ˈʃɒpɪŋ"],"shops":["магазины","ʃɒps"],
+ "sol":["Соль; Plaza del Sol — название площади в Мадриде","sɒl"],"some":["немного, несколько","sʌm"],"spain":["Испания","speɪn"],"spanish":["испанский; Spanish people — испанцы","ˈspænɪʃ"],
+ "special":["особенный","ˈspeʃəl"],"spending":["проводишь (время); to spend — проводить","ˈspendɪŋ"],"steve":["Стив (имя)","stiːv"],"steve's":["Стив + is — Стив также…","stiːvz"],
+ "streets":["улицы","striːts"],"t":["T-shirt — футболка","tiː"],"tea":["чай","tiː"],"the":["артикль: этот, тот самый","ðə"],"they":["они","ðeɪ"],"they're":["они (= they are)","ðeə"],
+ "this":["это","ðɪs"],"time":["время; have a wonderful time — чудесно провести время","taɪm"],"to":["частица перед глаголом; к, в","tə"],"tonight":["сегодня вечером","təˈnaɪt"],
+ "tonight's":["сегодняшний вечер + is/has","təˈnaɪts"],"too":["слишком","tuː"],"twelve":["двенадцать","twelv"],"twins":["близнецы","twɪnz"],"up":["washing-up — мытьё посуды","ʌp"],
+ "very":["очень","ˈveri"],"washing":["моет; washing-up — мытьё посуды","ˈwɒʃɪŋ"],"we":["мы","wiː"],"wearing":["носит, одет в; to wear — носить","ˈweərɪŋ"],
+ "weather":["погода","ˈweðə"],"what":["что; what about…? — как насчёт…?","wɒt"],"whatever":["что бы ни; whatever you are doing — чем бы ты ни занималась","wɒtˈevə"],
+ "where":["где","weə"],"which":["который","wɪtʃ"],"wish":["желать; I wish you… — желаю тебе…","wɪʃ"],"wonderful":["чудесный, замечательный","ˈwʌndəfəl"],
+ "workers":["работники","ˈwɜːkəz"],"year":["год","jɪə"],"year's":["года; New Year’s — Нового года","jɪəz"],"you":["ты, вы","juː"],"your":["твой, ваш","jɔː"],
+ "31st":["тридцать первое","ˌθɜːti ˈfɜːst"]
+};
+function glossOf(t){return GL[t.toLowerCase().replace(/’/g,"'")]||null;}
+function wrapWords(root){
+ root.querySelectorAll('.en2').forEach(el=>{
+  if(el.dataset.wrapped)return;el.dataset.wrapped=1;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  nodes.forEach(n=>{const t=n.nodeValue;if(!/[A-Za-z]/.test(t)&&!/\d+(?:st|nd|rd|th)/.test(t))return;
+   const f=document.createDocumentFragment();let last=0;
+   t.replace(/\d+(?:st|nd|rd|th)|[A-Za-z]+(?:['’][a-z]+)?/g,(m,i)=>{f.appendChild(document.createTextNode(t.slice(last,i)));
+    const sp=document.createElement('span');sp.className='w';sp.textContent=m;sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-label','Перевод слова '+m);f.appendChild(sp);last=i+m.length;return m;});
+   f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f);});
+ });
+}
+const DICT={get(){try{return JSON.parse(localStorage.getItem('my-dict'))||[];}catch(e){return[];}},
+ has(en){return this.get().some(x=>x.en.toLowerCase()===en.toLowerCase());},
+ add(en,ru){const a=this.get();if(!this.has(en))a.unshift({en,ru,at:Date.now(),ok:0});try{localStorage.setItem('my-dict',JSON.stringify(a));}catch(e){}},
+ del(en){try{localStorage.setItem('my-dict',JSON.stringify(this.get().filter(x=>x.en.toLowerCase()!==en.toLowerCase())));}catch(e){}}};
+let wpop=null;
+function closePop(){if(wpop){wpop.remove();wpop=null;}document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));}
+function sayWord(w,r){stopSpeech();try{const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=r;if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}speechSynthesis.speak(u);}catch(e){}}
+document.addEventListener('click',e=>{
+ if(wpop&&wpop.contains(e.target))return;const w=e.target.closest&&e.target.closest('.w');closePop();if(!w)return;e.preventDefault();e.stopPropagation();stopSpeech();
+ const word=w.textContent,g=glossOf(word),proper=/^(Aunt|Betsie|Clara|December|Grandma|Madrid|Nochevieja|NY|Paul|Plaza|Sol|Spain|Spanish|Steve)$/.test(word);
+ const base=word.toLowerCase()==='i'?'I':word.replace(/^[A-Z](?=[a-z])/,c=>proper?c:c.toLowerCase());w.classList.add('sel');wpop=document.createElement('div');wpop.className='wpop';
+ const draw=()=>{const inD=DICT.has(base);wpop.innerHTML=`<div class="wp-t"><b>${base}</b>${g&&g[1]?` <span class="wp-ipa">/${g[1]}/</span>`:''}</div>
+  <div class="wp-ru">${g?g[0]:'<span style="opacity:.7">перевода нет — спроси маму 🙂</span>'}</div>
+  <div class="wp-btns"><button class="wp-say" type="button" aria-label="Произнести">🔊</button><button class="wp-slow" type="button" aria-label="Произнести медленно">🐢</button>
+  <button class="wp-add ${inD?'in':''}" type="button">${inD?'✓ в словарике':'＋ в словарик'}</button></div>`;
+  wpop.querySelector('.wp-say').onclick=()=>sayWord(base,.85);wpop.querySelector('.wp-slow').onclick=()=>sayWord(base,.45);
+  wpop.querySelector('.wp-add').onclick=()=>{if(DICT.has(base))DICT.del(base);else DICT.add(base,g?g[0]:'');draw();};};
+ draw();document.body.appendChild(wpop);const r=w.getBoundingClientRect(),pw=wpop.offsetWidth;
+ wpop.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2))+'px';const top=r.top-wpop.offsetHeight-10;wpop.style.top=(top>8?top:r.bottom+10)+'px';sayWord(base,.85);
+},true);
+addEventListener('scroll',()=>closePop(),{passive:true});
 
 function home(){
  stopSpeech();homeBtn.style.visibility='hidden';
@@ -408,92 +519,58 @@ function home(){
   <p class="sub">Праздники и приготовления. Задание: <b>WL5–6</b> выучить к устному опросу; <b>стр. 46</b> — письмо прочитать и перевести.</p>
   <ul class="hw">${HW.map(h=>`<li class="${S.done.includes(h.id)?'ok':''}">
    <button class="tick" data-id="${h.id}" aria-pressed="${S.done.includes(h.id)}" aria-label="Отметить: ${h.t}">${S.done.includes(h.id)?'✓':''}</button>
-   <div><b>${h.t}</b><small>${h.p}${h.id==='words'?` · выучено ${w.n} из ${w.of}`:` · абзацы ${S.order?'собраны':'не собраны'}, переведено ${S.translated.length} из ${CHUNKS.length}`}</small>
+   <div><b>${h.t}</b><small>${h.p}${h.id==='words'?` · выучено ${w.n} из ${w.of}`:` · прочитано вслух ${S.read.filter(id=>PARAS.some(p=>p.id===id)).length} из ${PARAS.length}`}</small>
    ${h.id==='words'?'<a class="go" href="slova-5a.html">Слова и устный опрос →</a>':'<button class="go" id="toLetter">Работать с письмом →</button>'}</div></li>`).join('')}</ul>
   <div class="bonus"><h2>Ещё одно маленькое упражнение</h2><p>Упр. 1a на той же странице: выбери make или do для 10 выражений.${S.bonusBest?` Лучший результат: ${S.bonusBest} из 10.`:''}</p>
    <button class="ghostbtn" id="toMakeDo" style="text-align:left;padding-left:0;color:var(--moss)">Make или do? →</button></div>
-  ${bubble(nDone===2?'happy':'calm',nDone===2?'Домашка готова! Слова повторены, письмо переведено. Ты потрудилась — мур-р!':nDone?'Один пункт уже готов. Второй сделаем по маленьким шагам.':'Начни с пяти слов или с одного абзаца. Не надо делать всё сразу.')}`;
+  ${bubble(nDone===2?'happy':'calm',nDone===2?'Домашка готова! Слова повторены, письмо прочитано. Ты потрудилась — мур-р!':nDone?'Один пункт уже готов. Второй сделаем по маленьким шагам.':'Начни с пяти слов или с одного абзаца. Не надо делать всё сразу.')}`;
  scene.querySelectorAll('.tick').forEach(b=>b.onclick=()=>{const id=b.dataset.id;Store.mark(id,!Store.isDone(id));if(Store.isDone(id))purr();home();});
  document.getElementById('toLetter').onclick=letter;document.getElementById('toMakeDo').onclick=makeDoStart;enter();
 }
-function letter(){if(!Store.all().order)orderScreen();else reading();}
-function orderScreen(){
- stopSpeech();homeBtn.style.visibility='visible';const chosen=[];
- scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · упр. 2b</p><h1>Собери письмо</h1>
-  <p class="sub">В учебнике абзацы обозначены A, B и C, но стоят не по порядку. Нажимай на них в том порядке, в котором они должны идти в письме.</p>
-  <p class="feedback" id="fb">Подсказка: сначала Роза рассказывает о своей семье, потом — о городе, а в конце спрашивает о Лиззи.</p><div id="cards"></div>
-  ${bubble('calm','Ищем не случайный порядок, а логику рассказа. Семья → Мадрид → вопрос и пожелания.')}`;
- const cards=scene.querySelector('#cards');
- function draw(){cards.innerHTML=['A','B','C'].map(id=>{const p=PARAS.find(x=>x.id===id);return `<button class="ordercard ${chosen.includes(id)?'ok':''}" data-id="${id}"><span class="paralabel">Абзац ${id}${chosen.includes(id)?` · место ${chosen.indexOf(id)+1}`:''}</span><span class="en2">${p.en}</span></button>`;}).join('');
-  cards.querySelectorAll('.ordercard').forEach(b=>b.onclick=()=>pick(b));}
- function pick(b){const id=b.dataset.id,expected=['B','C','A'][chosen.length],fb=document.getElementById('fb');
-  if(id===expected){chosen.push(id);fb.textContent=chosen.length===3?'Верно: B → C → A. Письмо собрано!':'Хорошо. Что Роза напишет дальше?';draw();if(chosen.length===3){Store.set({order:true});const nx=document.createElement('button');nx.className='next';nx.id='readNext';nx.textContent='Читать письмо →';nx.onclick=reading;cards.appendChild(nx);purr();}}
-  else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),350);fb.textContent='Пока не подходит. Прочитай начало каждого абзаца и попробуй другой.';}}
- draw();enter();
-}
-function reading(){
- stopSpeech();homeBtn.style.visibility='visible';const S=Store.all();
- scene.innerHTML=`<p class="eyebrow">Письмо · читаем вслух</p><h1>Season’s greetings</h1>
+function letter(){reading();}
+function reading(keepScroll=false){
+ const oldY=keepScroll?window.scrollY:0;stopSpeech();closePop();homeBtn.style.visibility='visible';const S=Store.all(),ru=S.ru!==false;
+ const readCount=S.read.filter(id=>PARAS.some(p=>p.id===id)).length;
+ scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · письмо</p><h1>Season’s greetings</h1>
+  <p class="sub"><b>▶</b> — послушать предложение. <b>Нажми на любое слово</b> — перевод, транскрипция и произношение.<br>Сначала слушаем и читаем с переводом. Когда будешь готова, перевод можно скрыть.</p>
   <div class="minihead"><b>From:</b> Rosa · <b>To:</b> Lizzie<br><b>Subject:</b> Season’s greetings<br><b>Dear Lizzie,</b></div>
-  ${speedControl()}<div class="ctl"><button class="speak" id="all">🔊 Послушать всё письмо</button><button class="spd" id="stop">■ Стоп</button></div>
-  ${PARAS.map(p=>`<div class="readcard ${S.read.includes(p.id)?'ok':''}" data-card="${p.id}"><span class="paralabel">Абзац ${p.id}</span><span class="en2">${p.en}</span>
-   <div class="actions"><button class="speak" data-say="${p.id}">🔊 Слушать</button><button class="readok" data-read="${p.id}">${S.read.includes(p.id)?'✓ Прочитано вслух':'Я прочитала вслух'}</button></div></div>`).join('')}
+  ${speedControl()}<div class="ctl"><button class="speak" id="all">🔊 Послушать всё письмо</button><button class="spd" id="stop">■ Стоп</button><button class="spd ${ru?'on':''}" id="ruBtn">${ru?'Перевод показан':'Показать перевод'}</button></div>
+  ${PARAS.map(p=>`<section class="readcard ${S.read.includes(p.id)?'ok':''}" data-card="${p.id}"><span class="paralabel">${p.label}</span>
+   ${p.s.map((x,i)=>{const s=SENTS.find(y=>y.p===p.id&&y.en===x.en);return `<div class="sentrow"><button class="pl" data-say="${s.id}" aria-label="Послушать предложение ${s.n}">▶</button><div><span class="en2">${x.en}</span>${ru?`<span class="ru2">${x.ru}</span>`:''}</div></div>`;}).join('')}
+   <div class="actions"><button class="speak" data-sayp="${p.id}">🔊 Слушать часть</button><button class="readok" data-read="${p.id}">${S.read.includes(p.id)?'✓ Прочитано вслух':'Я прочитала вслух'}</button></div></section>`).join('')}
   <div class="minihead"><b>All the best!</b><br>Rosa</div>
-  <p class="sub">Прочитано вслух: ${S.read.length} из ${PARAS.length}. Слушай, повторяй за голосом, затем читай сама.</p>
-  <button class="next" id="toTr">Переводить по частям →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
- scene.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>sayParagraph(b.dataset.say));
- scene.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>{const id=b.dataset.read,s=Store.all(),read=s.read.includes(id)?s.read.filter(x=>x!==id):[...s.read,id];Store.set({read});if(read.includes(id))purr();if(letterReady())Store.mark('letter');reading();});
- document.getElementById('all').onclick=sayAll;document.getElementById('stop').onclick=stopSpeech;document.getElementById('toTr').onclick=translateStart;document.getElementById('backHome').onclick=home;bindSpeed();enter();
-}
-let TI=0,revealed=false;
-function translateStart(){const s=Store.all();const first=CHUNKS.findIndex(c=>!s.translated.includes(c.id));TI=first<0?0:first;translateStep();}
-function translateStep(){
- stopSpeech();homeBtn.style.visibility='visible';revealed=false;const c=CHUNKS[TI],S=Store.all(),done=S.translated.includes(c.id);
- scene.innerHTML=`<p class="eyebrow">Письмо · перевод ${TI+1} из ${CHUNKS.length} · абзац ${c.p}</p><h1>Сначала переведи сама</h1>
-  <div class="stepdots">${CHUNKS.map((x,i)=>`<button class="stepdot ${S.translated.includes(x.id)?'done':''} ${i===TI?'now':''}" data-i="${i}" aria-label="Часть ${i+1}">${i+1}</button>`).join('')}</div>
-  <div class="readcard"><span class="en2">${c.en}</span><div class="actions"><button class="speak" id="sp">🔊 Послушать</button></div></div>
-  <p class="sub">Напиши свой перевод или скажи его маме вслух. Потом открой образец и сравни.</p>
-  <textarea class="transinput" id="draft" placeholder="Мой перевод…">${esc(S.drafts[c.id]||'')}</textarea>
-  <button class="next" id="reveal">Сверить перевод</button><div id="answer"></div>
-  <button class="ghostbtn" id="backRead">← Вернуться к чтению</button>`;
- const draft=document.getElementById('draft');draft.oninput=()=>{const s=Store.all();Store.set({drafts:{...s.drafts,[c.id]:draft.value}});};
- document.getElementById('sp').onclick=()=>say(c.en);document.getElementById('reveal').onclick=showTranslation;
- scene.querySelectorAll('.stepdot').forEach(b=>b.onclick=()=>{TI=+b.dataset.i;translateStep();});document.getElementById('backRead').onclick=reading;enter();
-}
-function showTranslation(){
- if(revealed)return;revealed=true;const c=CHUNKS[TI],S=Store.all(),done=S.translated.includes(c.id),box=document.getElementById('answer');
- box.innerHTML=`<div class="modelru"><b>Образец перевода</b><br>${c.ru}</div><p class="smallnote">Слова могут отличаться — важно передать смысл. Найди, что совпало, а что стоит повторить.</p>
-  <div class="btnrow"><button class="next alt" id="know">${done?'✓ Эта часть отмечена':'✓ Я перевела'}</button><button class="next" id="later" style="background:var(--chalk);color:var(--ink)">Ещё повторить →</button></div>
-  ${S.translated.length===CHUNKS.length?'<button class="next" id="finishTr">Проверить понимание письма →</button>':''}`;
- document.getElementById('know').onclick=()=>{const s=Store.all();Store.set({translated:[...new Set([...s.translated,c.id])]});if(letterReady())Store.mark('letter');purr();const next=CHUNKS.findIndex(x=>!Store.all().translated.includes(x.id));if(next<0)translationDone();else{TI=next;translateStep();}};
- document.getElementById('later').onclick=()=>{TI=(TI+1)%CHUNKS.length;translateStep();};
- const fin=document.getElementById('finishTr');if(fin)fin.onclick=checkStart;
- box.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function translationDone(){
- Store.mark('letter');scene.innerHTML=`<p class="eyebrow">Письмо · перевод</p><h1>Всё письмо переведено!</h1>
-  ${bubble('happy','Ты прошла весь текст по маленьким частям. Теперь проверим, что осталось в памяти.')}
-  <button class="next" id="check">Проверить понимание →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
- document.getElementById('check').onclick=checkStart;document.getElementById('backHome').onclick=home;enter();
+  <p class="sub">Прочитано вслух: ${readCount} из ${PARAS.length}. Этого достаточно для основной домашки.</p>
+  <button class="next alt" id="toCheck">Testbook 5A: чтение и 5 вопросов →</button>${S.checkBest?`<p class="smallnote">Лучший результат в Testbook: ${S.checkBest} из 5.</p>`:''}
+  <button class="ghostbtn" id="backHome">← К домашке</button>`;
+ wrapWords(scene);
+ scene.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>saySentence(b.dataset.say));
+ scene.querySelectorAll('[data-sayp]').forEach(b=>b.onclick=()=>sayParagraph(b.dataset.sayp));
+ scene.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>{const id=b.dataset.read,s=Store.all(),read=s.read.includes(id)?s.read.filter(x=>x!==id):[...s.read,id];Store.set({read});if(read.includes(id))purr();if(letterReady())Store.mark('letter');reading(true);});
+ document.getElementById('all').onclick=sayAll;document.getElementById('stop').onclick=stopSpeech;
+ document.getElementById('ruBtn').onclick=()=>{Store.set({ru:!ru});reading(true);};
+ document.getElementById('toCheck').onclick=checkStart;document.getElementById('backHome').onclick=home;bindSpeed();enter();if(keepScroll)window.scrollTo(0,oldY);
 }
 let QI=0,QSCORE=0;
 function checkStart(){stopSpeech();homeBtn.style.visibility='visible';QI=0;QSCORE=0;checkStep();}
 function checkStep(){
- if(QI>=QUESTIONS.length)return checkDone();const q=QUESTIONS[QI];let locked=false;
- scene.innerHTML=`<p class="eyebrow">Понимание письма · ${QI+1} из ${QUESTIONS.length}</p><h1>${q.q}</h1><p class="sub">${q.ru}</p>
+ if(QI>=QUESTIONS.length)return checkDone();stopSpeech();closePop();const q=QUESTIONS[QI];let locked=false;
+ scene.innerHTML=`<p class="eyebrow">Testbook · Test 5A · Reading H · вопрос ${41+QI}</p><h1>Чтение</h1>
+  <div class="readcard"><span class="en2">${TEST_READING}</span><div class="actions"><button class="speak" id="testSay">🔊 Послушать текст</button></div></div>
+  <h1 style="font-size:26px">${q.q}</h1><p class="sub">${q.ru}</p>
   <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><p class="feedback" id="fb"></p><div id="nextBox"></div>
-  <button class="ghostbtn" id="backHome">← К домашке</button>`;
+  <button class="ghostbtn" id="backRead">← Вернуться к письму Розы</button>`;
+ wrapWords(scene);
  scene.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const i=+b.dataset.i,ok=i===q.a;if(ok){QSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`.opt[data-i="${q.a}"]`).classList.add('right');
-  scene.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('fb').textContent=(ok?'Верно. ':'Посмотри в письме: ')+q.why;
+  scene.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('fb').textContent=(ok?'Верно. ':'Посмотри в тексте: ')+q.why;
   const nx=document.createElement('button');nx.className='next';nx.textContent=QI===QUESTIONS.length-1?'Результат →':'Дальше →';nx.onclick=()=>{QI++;checkStep();};document.getElementById('nextBox').appendChild(nx);});
- document.getElementById('backHome').onclick=home;enter();
+ document.getElementById('testSay').onclick=()=>say(TEST_READING);document.getElementById('backRead').onclick=reading;enter();
 }
 function checkDone(){
  const best=Math.max(Store.all().checkBest||0,QSCORE);Store.set({checkBest:best});
- scene.innerHTML=`<p class="eyebrow">Понимание письма</p><h1>${QSCORE} из ${QUESTIONS.length}</h1>
-  ${bubble(QSCORE===5?'happy':'calm',QSCORE===5?'Все ответы верные. Ты не просто перевела — ты поняла письмо. Мур!':'Уже хорошо. Открой письмо ещё раз, найди нужные строки и попробуй снова.')}
-  <button class="next" id="again">Пройти ещё раз</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
- document.getElementById('again').onclick=checkStart;document.getElementById('backHome').onclick=home;enter();
+ scene.innerHTML=`<p class="eyebrow">Testbook 5A · Reading</p><h1>${QSCORE} из ${QUESTIONS.length}</h1>
+  ${bubble(QSCORE===5?'happy':'calm',QSCORE===5?'Все пять ответов верные. Ты внимательно прочитала текст. Мур!':'Уже хорошо. Прочитай текст ещё раз, найди нужные предложения и попробуй снова.')}
+  <button class="next" id="again">Пройти ещё раз</button><button class="ghostbtn" id="backRead">← К письму Розы</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('again').onclick=checkStart;document.getElementById('backRead').onclick=reading;document.getElementById('backHome').onclick=home;enter();
 }
 let MI=0,MSCORE=0;
 function makeDoStart(){stopSpeech();homeBtn.style.visibility='visible';MI=0;MSCORE=0;makeDoStep();}
@@ -521,7 +598,7 @@ const cb=document.getElementById('catBtn');
 function paintCat(){cb.innerHTML=mashkaSVG('head','calm');cb.classList.toggle('off',!Store.catOn());}
 cb.onclick=()=>{Store.set({cat:!Store.catOn()});paintCat();home();};
 paintCat();
-(function start(){const h=(location.hash||'').slice(1);if(h==='letter')letter();else if(h==='translate')translateStart();else if(h==='makedo')makeDoStart();else home();})();
+(function start(){const h=(location.hash||'').slice(1);if(h==='letter'||h==='translate')letter();else if(h==='test')checkStart();else if(h==='makedo')makeDoStart();else home();})();
 
 </script>
 </body>
