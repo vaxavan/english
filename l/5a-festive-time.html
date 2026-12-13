@@ -589,7 +589,8 @@ function reviewStep(){
   <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div class="feedback" id="fb"></div><div id="nextBox"></div>
   <button class="ghostbtn" id="backCards">← Ещё раз посмотреть карточки</button>`;
  scene.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const i=+b.dataset.i,ok=i===correct;if(ok){RSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`.opt[data-i="${correct}"]`).classList.add('right');
-  scene.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('fb').innerHTML=`<b>${item.en}</b> — ${item.ru}.<div class="evidence"><b>В письме:</b><br>${item.example}<br><span class="ru2">${item.exampleRu}</span></div>`;
+  scene.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('fb').innerHTML=`<b>${item.en}</b> — ${item.ru}.<div class="evidence"><b>В письме:</b><br>${item.example}<br><span class="ru2">${item.exampleRu}</span><br><button class="speak" id="reviewExampleSay" style="margin:10px 0 0">🔊 Послушать предложение</button></div>`;
+  document.getElementById('reviewExampleSay').onclick=()=>say(item.example);
   const nx=document.createElement('button');nx.className='next';nx.textContent=RI===REVIEW.length-1?'Результат →':'Дальше →';nx.onclick=()=>{RI++;reviewStep();};document.getElementById('nextBox').appendChild(nx);});
  document.getElementById('reviewSay').onclick=()=>say(item.en);document.getElementById('backCards').onclick=reviewStart;enter();
 }
