@@ -784,7 +784,7 @@ function dictationStep(){
   document.getElementById('replayDict').onclick=()=>say(answer);say(answer);
   const nx=document.createElement('button');nx.className='next';nx.textContent=DI===MAKEDO.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DI++;dictationStep();};document.getElementById('nextBox').appendChild(nx);
  };
- enter();setTimeout(()=>document.getElementById('dictInput').focus(),100);
+ enter();setTimeout(()=>document.getElementById('dictInput')?.focus(),100);
 }
 function dictationDone(){
  Store.set({dictationBest:Math.max(Store.all().dictationBest||0,DSCORE)});Store.mark('dictation');
@@ -831,7 +831,7 @@ function wb1Theory(){
 function wb1Step(){
  const item=WB1[WI],opts=['make','makes','do','does'];let locked=false;
  scene.innerHTML=`${workbookHeader('Make или do?',WI+1,WB1.length)}<p class="sub">Выбери правильную форму. Обрати внимание: иногда нужны makes или does.</p>
-  <button class="speak" id="wb1TheoryBtn">↺ Повторить теорию и примеры</button><div class="sentencePrompt">${item.q}</div><div class="opts">${opts.map(o=>`<button class="opt" data-wb1="${o}">${o}</button>`).join('')}</div>
+  <button class="speak" id="wb1TheoryBtn" style="color:var(--moss);font-weight:600;border-color:var(--moss)">↺ Повторить теорию и примеры</button><div class="sentencePrompt">${item.q}</div><div class="opts">${opts.map(o=>`<button class="opt" data-wb1="${o}">${o}</button>`).join('')}</div>
   <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
  scene.querySelectorAll('[data-wb1]').forEach(b=>b.onclick=()=>{
   if(locked)return;locked=true;document.getElementById('wb1TheoryBtn').style.display='none';const ok=b.dataset.wb1===item.a;if(ok){WSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`[data-wb1="${item.a}"]`).classList.add('right');scene.querySelectorAll('[data-wb1]').forEach(x=>x.disabled=true);
@@ -860,7 +860,7 @@ function wb3Step(){
   const spelling=item.base==='have'?'<br><mark>have → having</mark>: -e в написании исчезает.':'';
   document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Сравни с правильным предложением:'}</b><br>${item.en}<div class="evidence"><b>Правило:</b><br>Подлежащее + <mark>${item.be}</mark> + <mark>${item.verb}</mark>. Это <b>am / is / are + глагол-ing</b>.<br><mark>${item.marker}</mark> указывает, что действие происходит сейчас.${spelling}</div><button class="speak" id="replayWb" type="button">🔊 Послушать предложение</button>`;
   document.getElementById('replayWb').onclick=()=>say(item.en);say(item.en);const nx=document.createElement('button');nx.className='next';nx.textContent=WI===WB3.length-1?'Результат →':'Дальше →';nx.onclick=workbookNext;document.getElementById('nextBox').appendChild(nx);
- };document.getElementById('backHome').onclick=home;enter();setTimeout(()=>document.getElementById('wb3Input').focus(),100);
+ };document.getElementById('backHome').onclick=home;enter();setTimeout(()=>document.getElementById('wb3Input')?.focus(),100);
 }
 function workbookDone(){
  const onlyPc=!WFULL,total=onlyPc?5:17;if(onlyPc)Store.set({pcBest:Math.max(Store.all().pcBest||0,WSCORE)});else{Store.set({wbBest:Math.max(Store.all().wbBest||0,WSCORE)});Store.mark('workbook');}
