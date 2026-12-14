@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12241c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312241c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23f2efe6'%3EM%3C/text%3E%3C/svg%3E">
 <title>Домашка 5a — Festive time</title>
 <style>
 :root{--ink:#12241c;--paper:#f2efe6;--chalk:#e8e3d5;--moss:#2f6b46;--clay:#b4573a;
@@ -221,6 +222,18 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:1px 3px}
 .theorytitle{display:block;font:400 28px/1.25 Georgia,serif;margin-bottom:8px}
 .theorynote{font:14px/1.45 system-ui,sans-serif;color:var(--dim);margin:10px 0 0}
 @media (max-width:480px){.reviewgrid{grid-template-columns:1fr}}
+.answerinput{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:12px 14px;font:18px/1.4 system-ui,sans-serif;margin:8px 0}
+.answerinput:focus{outline:3px solid rgba(47,107,70,.25);border-color:var(--moss)}
+.answerinput:disabled{background:var(--paper);color:var(--dim)}
+.formula{font-size:clamp(23px,6vw,31px);line-height:1.45;text-align:center;margin:8px 0 12px}
+.notecard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:10px 0}
+.notecard h2{font:400 23px/1.25 Georgia,serif;margin:0 0 8px}
+.notecard p,.notecard li{font:15px/1.55 system-ui,sans-serif}
+.notecard ul{padding-left:20px;margin:8px 0}
+.listenNote{border:1px dashed var(--dim);border-radius:12px;padding:12px 14px;margin:12px 0;font:14px/1.45 system-ui,sans-serif;color:var(--dim)}
+.sentencePrompt{font-size:clamp(20px,5.3vw,27px);line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.feedback .speak{margin:10px 0 0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
 
 </style>
 </head>
@@ -353,8 +366,11 @@ function cat(m,p){ if(!Store.catOn())return'';
 
 /* ═══ ДОМАШКА 5A ═══ Spotlight 6: Word List 5–6 и письмо на стр. 46. */
 const HW=[
-  {id:'words',t:'Вокабуляр 5A — к устному опросу',p:'Word List, стр. WL5–6 · 20 слов и выражений'},
-  {id:'letter',t:'Письмо — послушать, прочитать и понять',p:'Учебник, стр. 46 · письмо Розы для Лиззи'}
+  {id:'words',t:'Вокабуляр 5A — к устному опросу',p:'Word List, стр. WL5–6 · 20 слов и выражений',go:'Слова и устный опрос →'},
+  {id:'letter',t:'Письмо — послушать, прочитать и понять',p:'Учебник, стр. 46 · письмо Розы для Лиззи',go:'Работать с письмом →'},
+  {id:'dictation',t:'Диктант — 10 фраз с make и do',p:'Учебник, стр. 46, упр. 1 · слушаем и пишем',go:'Начать диктант →'},
+  {id:'present',t:'Present Continuous — письменный конспект',p:'GR4–5, Module 5 · сначала теория и примеры',go:'Разобрать правило →'},
+  {id:'workbook',t:'Рабочая тетрадь — письменные задания',p:'Стр. 29 · упр. 1–3 · 17 вопросов с объяснениями',go:'Выполнить упр. 1–3 →'}
 ];
 /* Для первого чтения письмо уже стоит в связном порядке: B → C → A.
    Никакой перестановки и самостоятельного письменного перевода до чтения. */
@@ -414,9 +430,41 @@ const MAKEDO=[
  {tail:"a special dish",a:"make",ru:"готовить особенное блюдо"},{tail:"the washing-up",a:"do",ru:"мыть посуду"},
  {tail:"the shopping",a:"do",ru:"делать покупки"},{tail:"a cake",a:"make",ru:"печь торт"}
 ];
+const WB1=[
+ {q:"Just a minute, I have to ___ a quick phone call before we go.",a:"make",base:"make",tail:"a phone call"},
+ {q:"I want to ___ my homework before the film starts.",a:"do",base:"do",tail:"your homework"},
+ {q:"My parents ___ the shopping every Saturday.",a:"do",base:"do",tail:"the shopping"},
+ {q:"I have to ___ my bed in the mornings.",a:"make",base:"make",tail:"my bed"},
+ {q:"My mother ___ a lot of different dishes when we have a dinner party.",a:"makes",base:"make",tail:"a special dish"},
+ {q:"My brother and I help our parents ___ the cleaning at the weekend.",a:"do",base:"do",tail:"the cleaning"},
+ {q:"The teacher ___ all her work before she goes home.",a:"does",base:"do",tail:"her work"},
+ {q:"Try not to ___ so many mistakes when you speak in Italian.",a:"make",base:"make",tail:"mistakes"}
+];
+const WB2=[
+ {q:"A lot of people love to ___ costumes at carnivals.",opts:["wear","blow","play"],a:0,en:"A lot of people love to wear costumes at carnivals.",rule:"<mark>wear costumes</mark> — носить костюмы, надевать их на себя."},
+ {q:"Children like to ___ party horns at birthday parties.",opts:["bring","blow","wear"],a:1,en:"Children like to blow party horns at birthday parties.",rule:"<mark>blow party horns</mark> — дуть в праздничные дудки."},
+ {q:"People usually ___ drums at parades.",opts:["play","wear","bring"],a:0,en:"People usually play drums at parades.",rule:"<mark>play the drums / play drums</mark> — играть на барабанах: play + музыкальный инструмент."},
+ {q:"My grandparents always ___ cakes when they visit us.",opts:["blow","play","bring"],a:2,en:"My grandparents always bring cakes when they visit us.",rule:"<mark>bring cakes</mark> — приносить торты или пирожные с собой."}
+];
+const WB3=[
+ {prompt:"She / work / on her computer / at the moment.",en:"She is working on her computer at the moment.",alts:["she's working on her computer at the moment"],be:"is",verb:"working",base:"work",marker:"at the moment"},
+ {prompt:"They / have / lunch / right now.",en:"They are having lunch right now.",alts:["they're having lunch right now"],be:"are",verb:"having",base:"have",marker:"right now"},
+ {prompt:"He / read / a book / at the moment.",en:"He is reading a book at the moment.",alts:["he's reading a book at the moment"],be:"is",verb:"reading",base:"read",marker:"at the moment"},
+ {prompt:"They / play / golf / now.",en:"They are playing golf now.",alts:["they're playing golf now"],be:"are",verb:"playing",base:"play",marker:"now"},
+ {prompt:"She / talk / on the phone / now.",en:"She is talking on the phone now.",alts:["she's talking on the phone now"],be:"is",verb:"talking",base:"talk",marker:"now"}
+];
+const PC_EXAMPLES=[
+ ["I am doing my homework now.","Я делаю домашнее задание сейчас."],
+ ["She is making tea at the moment.","Она заваривает чай в данный момент."],
+ ["They are playing outside.","Они играют на улице."],
+ ["We are not watching TV.","Мы не смотрим телевизор."],
+ ["Are you reading a book?","Ты читаешь книгу?"]
+];
+function phraseOf(item){return `${item.a} ${item.tail}`;}
+function normAnswer(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/g,'').replace(/\s+/g,' ').trim();}
 
 const Store={k:'hw-5a',
- all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,ru:true,testRu:true,...(d||{})};}catch(e){return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,ru:true,testRu:true};}},
+ all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,pcNotes:false,ru:true,testRu:true,...(d||{})};}catch(e){return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,pcNotes:false,ru:true,testRu:true};}},
  set(p){try{localStorage.setItem(this.k,JSON.stringify({...this.all(),...p}));}catch(e){}},
  isDone(id){return this.all().done.includes(id);},
  mark(id,on=true){const d=this.all().done.filter(x=>x!==id);if(on)d.push(id);this.set({done:d});},
@@ -525,22 +573,35 @@ document.addEventListener('click',e=>{
 },true);
 addEventListener('scroll',()=>closePop(),{passive:true});
 
+function homeProgress(id,S,w){
+ if(id==='words')return ` · выучено ${w.n} из ${w.of}`;
+ if(id==='letter')return ` · прочитано вслух ${S.read.filter(x=>PARAS.some(p=>p.id===x)).length} из ${PARAS.length}`;
+ if(id==='dictation'&&S.dictationBest)return ` · лучший результат ${S.dictationBest} из 10`;
+ if(id==='present'&&S.pcNotes)return ' · конспект записан в тетрадь';
+ if(id==='workbook'&&S.wbBest)return ` · лучший результат ${S.wbBest} из 17`;
+ return '';
+}
+function openHomeSection(id){
+ if(id==='letter')letter();else if(id==='dictation')dictationStart();else if(id==='present')presentTheory('home');else if(id==='workbook')workbookStart();
+}
 function home(){
  stopSpeech();homeBtn.style.visibility='hidden';
  const w=wordsProgress();if(w.n>=w.of&&w.of>0)Store.mark('words');if(letterReady())Store.mark('letter');
- const S=Store.all(),nDone=S.done.length;
+ const S=Store.all(),nDone=S.done.filter(id=>HW.some(h=>h.id===id)).length;
  scene.innerHTML=`
   <p class="eyebrow">Домашка · Spotlight 6 · 5a</p><h1>Festive time</h1>
-  <p class="sub">Праздники и приготовления. Задание: <b>WL5–6</b> выучить к устному опросу; <b>стр. 46</b> — письмо прочитать и перевести.</p>
+  <p class="sub">Слова и письмо, диктант <b>make / do</b>, конспект <b>Present Continuous</b> и рабочая тетрадь, стр. 29.</p>
   <ul class="hw">${HW.map(h=>`<li class="${S.done.includes(h.id)?'ok':''}">
    <button class="tick" data-id="${h.id}" aria-pressed="${S.done.includes(h.id)}" aria-label="Отметить: ${h.t}">${S.done.includes(h.id)?'✓':''}</button>
-   <div><b>${h.t}</b><small>${h.p}${h.id==='words'?` · выучено ${w.n} из ${w.of}`:` · прочитано вслух ${S.read.filter(id=>PARAS.some(p=>p.id===id)).length} из ${PARAS.length}`}</small>
-   ${h.id==='words'?'<a class="go" href="slova-5a.html">Слова и устный опрос →</a>':'<button class="go" id="toLetter">Работать с письмом →</button>'}</div></li>`).join('')}</ul>
+   <div><b>${h.t}</b><small>${h.p}${homeProgress(h.id,S,w)}</small>
+   ${h.id==='words'?`<a class="go" href="slova-5a.html">${h.go}</a>`:`<button class="go" data-open="${h.id}">${h.go}</button>`}</div></li>`).join('')}</ul>
+  <div class="listenNote"><b>Стр. 29, упр. 4 — listening.</b><br>Оригинального аудио в материалах нет, поэтому это задание пока выполняем в тетради с записью от учителя.</div>
   <div class="bonus"><h2>Ещё одно маленькое упражнение</h2><p>Упр. 1a на той же странице: выбери make или do для 10 выражений.${S.bonusBest?` Лучший результат: ${S.bonusBest} из 10.`:''}</p>
    <button class="ghostbtn" id="toMakeDo" style="text-align:left;padding-left:0;color:var(--moss)">Make или do? →</button></div>
-  ${bubble(nDone===2?'happy':'calm',nDone===2?'Домашка готова! Слова повторены, письмо прочитано. Ты потрудилась — мур-р!':nDone?'Один пункт уже готов. Второй сделаем по маленьким шагам.':'Начни с пяти слов или с одного абзаца. Не надо делать всё сразу.')}`;
+  ${bubble(nDone===HW.length?'happy':'calm',nDone===HW.length?'Вся домашка готова! Ты потрудилась и всё проверила. Мур-р!':nDone?`Готово пунктов: ${nDone} из ${HW.length}. Продолжаем по маленьким шагам.`:'Выбери один пункт. Сначала объяснение и примеры, потом задания.')}`;
  scene.querySelectorAll('.tick').forEach(b=>b.onclick=()=>{const id=b.dataset.id;Store.mark(id,!Store.isDone(id));if(Store.isDone(id))purr();home();});
- document.getElementById('toLetter').onclick=letter;document.getElementById('toMakeDo').onclick=makeDoStart;enter();
+ scene.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openHomeSection(b.dataset.open));
+ document.getElementById('toMakeDo').onclick=makeDoStart;enter();
 }
 function letter(){reading();}
 function reading(keepScroll=false){
@@ -673,12 +734,133 @@ function makeDoDone(){
  document.getElementById('again').onclick=makeDoStart;document.getElementById('backHome').onclick=home;enter();
 }
 
+/* ═══ НОВОЕ ЗАДАНИЕ: диктант, GR4–5 и рабочая тетрадь, стр. 29 ═══ */
+function presentTheory(returnTo='home'){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';const S=Store.all();
+ scene.innerHTML=`<p class="eyebrow">GR4–5 · Module 5 · мини-теория</p><h1>Present Continuous</h1>
+  <p class="sub">Сначала разберём правило и послушаем примеры. Затем перепиши конспект в тетрадь — именно это просит учитель.</p>
+  <section class="notecard"><h2>1. Формула</h2><div class="formula"><mark>am / is / are</mark> + глагол-<mark>ing</mark></div>
+   <p><b>I am</b> working. · <b>He / she / it is</b> working.<br><b>You / we / they are</b> working.</p></section>
+  <section class="notecard"><h2>2. Три типа предложений</h2>
+   <p><b>Утверждение:</b> She <mark>is reading</mark>.<br><b>Отрицание:</b> She <mark>is not reading</mark>. / She <mark>isn’t reading</mark>.<br><b>Вопрос:</b> <mark>Is</mark> she <mark>reading</mark>?</p>
+   <p>Am not, isn’t и aren’t ставим перед глаголом-ing. В вопросе am / is / are ставим перед подлежащим.</p></section>
+  <section class="notecard"><h2>3. Как добавить -ing</h2>
+   <ul><li>Обычно: work → <mark>working</mark>, read → <mark>reading</mark>.</li><li>Буква -e в написании исчезает: write → <mark>writing</mark>, have → <mark>having</mark>.</li><li>Короткий глагол с одной ударной гласной: sit → <mark>sitting</mark>, swim → <mark>swimming</mark> — согласная удваивается.</li><li>lie → <mark>lying</mark>, die → <mark>dying</mark>: ie меняется на y.</li><li>travel → <mark>travelling</mark> — в британском варианте l удваивается.</li></ul></section>
+  <section class="notecard"><h2>4. Когда используем</h2>
+   <ul><li>Действие происходит <b>сейчас</b>: now, at the moment, right now.</li><li>Действие идёт <b>в текущий период</b>: these days, at present.</li><li><b>Запланированное будущее</b>: We are flying to Spain tonight.</li><li><b>Повторяющееся действие, которое раздражает</b>, с always: He is always losing his keys.</li></ul></section>
+  <section class="readcard"><span class="theorytitle">Послушай примеры</span>${PC_EXAMPLES.map(([en,ru])=>`<button class="exl" data-pc-say="${esc(en)}">🔊 ${en}<span class="ru2">${ru}</span></button>`).join('')}</section>
+  <button class="next alt" id="noteDone">${S.pcNotes?'✓ Конспект записан в тетрадь':'Я записала правило в тетрадь'}</button>
+  <button class="next" id="toPcTasks">${returnTo==='workbook'?'Перейти к упр. 3 →':'Потренироваться на 5 предложениях →'}</button>
+  <button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-pc-say]').forEach(b=>b.onclick=()=>say(b.dataset.pcSay));
+ document.getElementById('noteDone').onclick=()=>{Store.set({pcNotes:true});Store.mark('present');purr();presentTheory(returnTo);};
+ document.getElementById('toPcTasks').onclick=()=>returnTo==='workbook'?workbookStep():workbookStart(2);
+ document.getElementById('backHome').onclick=home;enter();
+}
+
+let DI=0,DSCORE=0;
+function dictationStart(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';
+ scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46, упр. 1 · подготовка</p><h1>10 фраз к диктанту</h1>
+  <p class="sub">Сначала послушай каждую фразу и прочитай её вслух. Потом нажми «К диктанту»: будешь слушать и печатать по-английски.</p>
+  <section class="readcard">${MAKEDO.map(item=>`<button class="exl" data-dict-say="${phraseOf(item)}">🔊 ${phraseOf(item)}<span class="ru2">${item.ru}</span></button>`).join('')}</section>
+  <button class="next" id="beginDictation">К диктанту →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-dict-say]').forEach(b=>b.onclick=()=>say(b.dataset.dictSay));
+ document.getElementById('beginDictation').onclick=()=>{DI=0;DSCORE=0;dictationStep();};document.getElementById('backHome').onclick=home;enter();
+}
+function dictationStep(){
+ if(DI>=MAKEDO.length)return dictationDone();stopSpeech();homeBtn.style.visibility='visible';const item=MAKEDO[DI],answer=phraseOf(item);
+ scene.innerHTML=`<p class="eyebrow">Диктант · ${DI+1} из ${MAKEDO.length}</p><h1>Послушай и напиши</h1>
+  <p class="sub">Можно прослушать несколько раз. Регистр и точка в конце не важны.</p>
+  <button class="speak" id="hearPhrase">🔊 Послушать фразу</button>
+  <form id="dictForm"><label for="dictInput" class="smallnote">Английское выражение</label><input class="answerinput" id="dictInput" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="next" id="checkDict" type="submit">Проверить</button></form>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('hearPhrase').onclick=()=>say(answer);document.getElementById('backHome').onclick=home;
+ document.getElementById('dictForm').onsubmit=e=>{
+  e.preventDefault();const input=document.getElementById('dictInput'),value=normAnswer(input.value);if(!value)return;
+  const accepted=[normAnswer(answer)];if(answer==='do the washing-up')accepted.push('do the washing up');const ok=accepted.includes(value);if(ok){DSCORE++;purr();}
+  input.disabled=true;document.getElementById('checkDict').disabled=true;
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Проверь правильное написание:'}</b><br><mark>${answer}</mark> — ${item.ru}.<div class="evidence"><b>Правило:</b><br>${makeDoRule(item)}</div><button class="speak" id="replayDict" type="button">🔊 Послушать ещё раз</button>`;
+  document.getElementById('replayDict').onclick=()=>say(answer);say(answer);
+  const nx=document.createElement('button');nx.className='next';nx.textContent=DI===MAKEDO.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DI++;dictationStep();};document.getElementById('nextBox').appendChild(nx);
+ };
+ enter();setTimeout(()=>document.getElementById('dictInput').focus(),100);
+}
+function dictationDone(){
+ Store.set({dictationBest:Math.max(Store.all().dictationBest||0,DSCORE)});Store.mark('dictation');
+ scene.innerHTML=`<p class="eyebrow">Диктант · результат</p><h1>${DSCORE} из ${MAKEDO.length}</h1>
+  <p class="sub">После каждого ответа ты увидела правильное написание и правило. Ошибки можно закрепить ещё одним спокойным заходом.</p>
+  ${bubble(DSCORE===10?'happy':'calm',DSCORE===10?'Все десять фраз написаны верно. Отличная работа!':'Диктант пройден. Повтори фразы, где пришлось посмотреть правильное написание.')}
+  <button class="next" id="againDict">Пройти ещё раз</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('againDict').onclick=dictationStart;document.getElementById('backHome').onclick=home;enter();
+}
+
+let WPART=0,WI=0,WSCORE=0,WFULL=true;
+function workbookStart(part=0){WPART=part;WFULL=part===0;WI=0;WSCORE=0;stopSpeech();homeBtn.style.visibility='visible';workbookStep();}
+function workbookNext(){
+ WI++;const len=WPART===0?WB1.length:WPART===1?WB2.length:WB3.length;
+ if(WI<len)return workbookStep();
+ if(WPART<2){WPART++;WI=0;if(WPART===2)return presentTheory('workbook');return workbookStep();}
+ workbookDone();
+}
+function workbookHeader(title,n,total){return `<p class="eyebrow">Рабочая тетрадь, стр. 29 · упр. ${WPART+1} · ${n} из ${total}</p><h1>${title}</h1>`;}
+function workbookStep(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';if(WPART===0)wb1Step();else if(WPART===1)wb2Step();else wb3Step();
+}
+function wb1Rule(item){
+ let rule=item.tail==='my bed'?'<mark>make my bed</mark> — заправлять кровать. Устойчивое выражение с make.':item.tail==='mistakes'?'<mark>make mistakes</mark> — делать ошибки. Запоминаем выражение целиком.':makeDoRule({a:item.base,tail:item.tail});
+ if(item.a==='makes'||item.a==='does')rule+='<br>Один человек в Present Simple: <mark>he / she / it + -s</mark>, поэтому make → makes, do → does.';
+ return rule;
+}
+function wb1Step(){
+ const item=WB1[WI],opts=['make','makes','do','does'];let locked=false;
+ scene.innerHTML=`${workbookHeader('Make или do?',WI+1,WB1.length)}<p class="sub">Выбери правильную форму. Обрати внимание: иногда нужны makes или does.</p>
+  <div class="sentencePrompt">${item.q}</div><div class="opts">${opts.map(o=>`<button class="opt" data-wb1="${o}">${o}</button>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-wb1]').forEach(b=>b.onclick=()=>{
+  if(locked)return;locked=true;const ok=b.dataset.wb1===item.a;if(ok){WSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`[data-wb1="${item.a}"]`).classList.add('right');scene.querySelectorAll('[data-wb1]').forEach(x=>x.disabled=true);
+  const full=item.q.replace('___',item.a);document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Правильный ответ подсвечен.'}</b><br>${item.q.replace('___',`<mark>${item.a}</mark>`)}<div class="evidence"><b>Правило:</b><br>${wb1Rule(item)}</div><button class="speak" id="replayWb">🔊 Послушать предложение</button>`;
+  document.getElementById('replayWb').onclick=()=>say(full);say(full);const nx=document.createElement('button');nx.className='next';nx.textContent=WI===WB1.length-1?'К упр. 2 →':'Дальше →';nx.onclick=workbookNext;document.getElementById('nextBox').appendChild(nx);
+ });document.getElementById('backHome').onclick=home;enter();
+}
+function wb2Step(){
+ const item=WB2[WI];let locked=false;
+ scene.innerHTML=`${workbookHeader('Выбери подходящий глагол',WI+1,WB2.length)}<p class="sub">Прочитай всё предложение и выбери выражение, которое подходит по смыслу.</p>
+  <div class="sentencePrompt">${item.q}</div><div class="opts">${item.opts.map((o,i)=>`<button class="opt" data-wb2="${i}">${o}</button>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-wb2]').forEach(b=>b.onclick=()=>{
+  if(locked)return;locked=true;const picked=+b.dataset.wb2,ok=picked===item.a;if(ok){WSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`[data-wb2="${item.a}"]`).classList.add('right');scene.querySelectorAll('[data-wb2]').forEach(x=>x.disabled=true);
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Правильный ответ подсвечен.'}</b><br>${item.en}<div class="evidence"><b>Запоминаем выражение:</b><br>${item.rule}</div><button class="speak" id="replayWb">🔊 Послушать предложение</button>`;
+  document.getElementById('replayWb').onclick=()=>say(item.en);say(item.en);const nx=document.createElement('button');nx.className='next';nx.textContent=WI===WB2.length-1?'Сначала правило Present Continuous →':'Дальше →';nx.onclick=workbookNext;document.getElementById('nextBox').appendChild(nx);
+ });document.getElementById('backHome').onclick=home;enter();
+}
+function wb3Step(){
+ const item=WB3[WI];
+ scene.innerHTML=`${workbookHeader('Present Continuous',WI+1,WB3.length)}<p class="sub">Составь предложение и напиши его целиком. Можно использовать полную или краткую форму: she is / she’s.</p>
+  <div class="sentencePrompt">${item.prompt}</div><form id="wb3Form"><label for="wb3Input" class="smallnote">Твоё предложение</label><input class="answerinput" id="wb3Input" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="next" id="checkWb3" type="submit">Проверить</button></form>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('wb3Form').onsubmit=e=>{
+  e.preventDefault();const input=document.getElementById('wb3Input'),value=normAnswer(input.value);if(!value)return;const accepted=[item.en,...item.alts].map(normAnswer),ok=accepted.includes(value);if(ok){WSCORE++;purr();}input.disabled=true;document.getElementById('checkWb3').disabled=true;
+  const spelling=item.base==='have'?'<br><mark>have → having</mark>: -e в написании исчезает.':'';
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Сравни с правильным предложением:'}</b><br>${item.en}<div class="evidence"><b>Правило:</b><br>Подлежащее + <mark>${item.be}</mark> + <mark>${item.verb}</mark>. Это <b>am / is / are + глагол-ing</b>.<br><mark>${item.marker}</mark> указывает, что действие происходит сейчас.${spelling}</div><button class="speak" id="replayWb" type="button">🔊 Послушать предложение</button>`;
+  document.getElementById('replayWb').onclick=()=>say(item.en);say(item.en);const nx=document.createElement('button');nx.className='next';nx.textContent=WI===WB3.length-1?'Результат →':'Дальше →';nx.onclick=workbookNext;document.getElementById('nextBox').appendChild(nx);
+ };document.getElementById('backHome').onclick=home;enter();setTimeout(()=>document.getElementById('wb3Input').focus(),100);
+}
+function workbookDone(){
+ const onlyPc=!WFULL,total=onlyPc?5:17;if(onlyPc)Store.set({pcBest:Math.max(Store.all().pcBest||0,WSCORE)});else{Store.set({wbBest:Math.max(Store.all().wbBest||0,WSCORE)});Store.mark('workbook');}
+ scene.innerHTML=`<p class="eyebrow">${onlyPc?'Present Continuous':'Рабочая тетрадь, стр. 29 · упр. 1–3'}</p><h1>${WSCORE} из ${total}</h1>
+  <p class="sub">Все ответы проверены. После каждого задания были правильное предложение, правило и озвучка — повтори те места, где понадобилась подсказка.</p>
+  ${bubble(WSCORE===total?'happy':'calm',WSCORE===total?'Всё верно! Правило и выражения хорошо закрепились.':'Ты дошла до конца и разобрала каждый ответ. Это поможет написать задание в тетради без спешки.')}
+  <button class="next" id="againWb">${onlyPc?'Повторить 5 предложений':'Пройти упр. 1–3 ещё раз'}</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('againWb').onclick=()=>workbookStart(onlyPc?2:0);document.getElementById('backHome').onclick=home;enter();
+}
+
 homeBtn.onclick=home;
 const cb=document.getElementById('catBtn');
 function paintCat(){cb.innerHTML=mashkaSVG('head','calm');cb.classList.toggle('off',!Store.catOn());}
 cb.onclick=()=>{Store.set({cat:!Store.catOn()});paintCat();home();};
 paintCat();
-(function start(){const h=(location.hash||'').slice(1);if(h==='letter'||h==='translate')letter();else if(h==='review')reviewStart();else if(h==='test')checkStart();else if(h==='makedo')makeDoStart();else home();})();
+(function start(){const h=(location.hash||'').slice(1);if(h==='letter'||h==='translate')letter();else if(h==='review')reviewStart();else if(h==='test')checkStart();else if(h==='makedo')makeDoStart();else if(h==='dictation')dictationStart();else if(h==='present')presentTheory();else if(h==='workbook')workbookStart();else home();})();
 
 </script>
 </body>
