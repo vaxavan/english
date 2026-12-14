@@ -695,14 +695,14 @@ function checkDone(){
   <button class="next" id="again">Пройти ещё раз</button><button class="ghostbtn" id="backRead">← К письму Розы</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
  document.getElementById('again').onclick=checkStart;document.getElementById('backRead').onclick=reading;document.getElementById('backHome').onclick=home;enter();
 }
-let MI=0,MSCORE=0;
+let MI=0,MSCORE=0,MRETURN=false;
 function makeDoRule(item){
  if(item.tail==='a phone call')return '<mark>make a phone call</mark> — устойчивое выражение: звонить по телефону. Его запоминаем целиком.';
  if(item.a==='make')return '<mark>make</mark> — создаём, готовим или мастерим что-то: make tea, make a cake, make the decorations.';
  return '<mark>do</mark> — выполняем работу или домашние дела: do your homework, do the shopping, do the washing-up.';
 }
-function makeDoStart(){
- stopSpeech();closePop();homeBtn.style.visibility='visible';
+function makeDoStart(returnToCurrent=false){
+ MRETURN=returnToCurrent===true;stopSpeech();closePop();homeBtn.style.visibility='visible';
  const examples=[["make tea","заваривать чай"],["make a cake","печь торт"],["make the decorations","делать украшения"],["do your homework","делать домашнее задание"],["do the shopping","делать покупки"],["do the washing-up","мыть посуду"]];
  const exampleButtons=examples.map(([en,ru])=>`<button class="exl" data-theory-say="${en}">🔊 ${en} — ${ru}</button>`);
  scene.innerHTML=`<p class="eyebrow">Мини-теория · перед упражнением 1a</p><h1>Make или do?</h1>
@@ -710,20 +710,20 @@ function makeDoStart(){
   <section class="readcard"><span class="theorytitle"><mark>make</mark> — появляется результат</span><p class="sub">Мы создаём, готовим или мастерим что-то.</p>${exampleButtons.slice(0,3).join('')}</section>
   <section class="readcard"><span class="theorytitle"><mark>do</mark> — выполняем работу</span><p class="sub">Это работа, учёба или домашние дела.</p>${exampleButtons.slice(3).join('')}</section>
   <div class="minihead"><b>Запоминаем целиком:</b><br><mark>make a phone call</mark> — звонить по телефону.<p class="theorynote">Это подсказка, а не правило без исключений. Некоторые сочетания в английском запоминаем как готовые выражения.</p></div>
-  <button class="next" id="toMakeDoTasks">Понятно, к заданиям →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+  <button class="next" id="toMakeDoTasks">${MRETURN?'Понятно, вернуться к текущему заданию →':'Понятно, к заданиям →'}</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
  scene.querySelectorAll('[data-theory-say]').forEach(b=>b.onclick=()=>say(b.dataset.theorySay));
- document.getElementById('toMakeDoTasks').onclick=makeDoTasks;document.getElementById('backHome').onclick=home;enter();
+ document.getElementById('toMakeDoTasks').onclick=()=>MRETURN?makeDoStep():makeDoTasks();document.getElementById('backHome').onclick=home;enter();
 }
 function makeDoTasks(){stopSpeech();homeBtn.style.visibility='visible';MI=0;MSCORE=0;makeDoStep();}
 function makeDoStep(){
  if(MI>=MAKEDO.length)return makeDoDone();const item=MAKEDO[MI];let locked=false;
  scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46 · упр. 1a · ${MI+1} из ${MAKEDO.length}</p><h1>Make или do?</h1>
   <div class="bigprompt">____ ${item.tail}</div><div class="pair"><button data-v="make">make</button><button data-v="do">do</button></div>
-  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
- scene.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const v=b.dataset.v,ok=v===item.a;if(ok){MSCORE++;purr();}else b.style.background='var(--clay)';scene.querySelector(`[data-v="${item.a}"]`).style.background='var(--moss)';
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="repeatTheory" style="color:var(--moss);font-weight:600">↺ Повторить теорию и примеры</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;document.getElementById('repeatTheory').style.display='none';const v=b.dataset.v,ok=v===item.a;if(ok){MSCORE++;purr();}else b.style.background='var(--clay)';scene.querySelector(`[data-v="${item.a}"]`).style.background='var(--moss)';
   document.getElementById('fb').innerHTML=`<b>${item.a} ${item.tail}</b> — ${item.ru}.<div class="evidence"><b>Правило:</b><br>${makeDoRule(item)}</div>`;say(`${item.a} ${item.tail}`);
   const nx=document.createElement('button');nx.className='next';nx.textContent=MI===MAKEDO.length-1?'Результат →':'Дальше →';nx.onclick=()=>{MI++;makeDoStep();};document.getElementById('nextBox').appendChild(nx);});
- document.getElementById('backHome').onclick=home;enter();
+ document.getElementById('repeatTheory').onclick=()=>makeDoStart(true);document.getElementById('backHome').onclick=home;enter();
 }
 function makeDoDone(){
  const best=Math.max(Store.all().bonusBest||0,MSCORE);Store.set({bonusBest:best});
