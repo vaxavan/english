@@ -539,9 +539,28 @@ const GL={
  "workers":["работники","ˈwɜːkəz"],"year":["год","jɪə"],"year's":["года; New Year’s — Нового года","jɪəz"],"you":["ты, вы","juː"],"your":["твой, ваш","jɔː"],
  "31st":["тридцать первое","ˌθɜːti ˈfɜːst"]
 };
+/* Слова пошаговой теории Present Continuous: здесь тоже не должно быть «перевода нет». */
+Object.assign(GL,{
+ "always":["всегда","ˈɔːlweɪz"],"am":["есть — форма to be для I","æm"],"aren't":["не (= are not)","ɑːnt"],"be":["быть, являться","biː"],
+ "book":["книга","bʊk"],"continuous":["длительный, продолжающийся; Present Continuous — настоящее длительное","kənˈtɪnjuəs"],
+ "day":["день","deɪ"],"days":["дни; these days — в наши дни, в последнее время","deɪz"],"die":["умирать","daɪ"],"dying":["умирающий; die + -ing","ˈdaɪɪŋ"],
+ "every":["каждый","ˈevri"],"flying":["летит, летим; to fly — летать","ˈflaɪɪŋ"],"homework":["домашнее задание","ˈhəʊmwɜːk"],
+ "ing":["-ing — окончание глагола в Present Continuous","ɪŋ"],"key":["ключ","kiː"],"keys":["ключи","kiːz"],
+ "lie":["лежать; в форме lying — лежащий","laɪ"],"losing":["теряет; to lose — терять","ˈluːzɪŋ"],"lying":["лежащий; lie + -ing","ˈlaɪɪŋ"],
+ "no":["нет; не","nəʊ"],"not":["не — отрицательная частица","nɒt"],"now":["сейчас","naʊ"],"outside":["на улице, снаружи","ˌaʊtˈsaɪd"],
+ "play":["играть","pleɪ"],"playing":["играет, играют; play + -ing","ˈpleɪɪŋ"],"present":["настоящий; at present — в настоящее время","ˈprezənt"],
+ "read":["читать","riːd"],"reading":["читает, читают; read + -ing","ˈriːdɪŋ"],"right":["right now — прямо сейчас","raɪt"],
+ "she":["она","ʃiː"],"simple":["простой; Present Simple — настоящее простое","ˈsɪmpəl"],"sit":["сидеть","sɪt"],"sitting":["сидящий; sit + -ing","ˈsɪtɪŋ"],
+ "swim":["плавать","swɪm"],"swimming":["плавающий; swim + -ing","ˈswɪmɪŋ"],"these":["эти; these days — в последнее время","ðiːz"],
+ "travel":["путешествовать, ездить","ˈtrævəl"],"travelling":["путешествуя; travel + -ing, британское написание","ˈtrævəlɪŋ"],
+ "tv":["телевизор","ˌtiː ˈviː"],"watch":["смотреть","wɒtʃ"],"watching":["смотрит, смотрят; watch + -ing","ˈwɒtʃɪŋ"],
+ "work":["работать","wɜːk"],"working":["работает, работают; work + -ing","ˈwɜːkɪŋ"],"write":["писать","raɪt"],"writing":["пишущий; write + -ing","ˈraɪtɪŋ"],
+ "yes":["да","jes"],"it":["он, она, оно — для предметов и животных","ɪt"],
+ "e":["немая конечная буква e","iː"],"ie":["буквы ie в конце глагола","ˌaɪ ˈiː"],"y":["буква y","waɪ"],"l":["буква l","el"]
+});
 function glossOf(t){return GL[t.toLowerCase().replace(/’/g,"'")]||null;}
 function wrapWords(root){
- root.querySelectorAll('.en2').forEach(el=>{
+ root.querySelectorAll('.en2,.pc-en').forEach(el=>{
   if(el.dataset.wrapped)return;el.dataset.wrapped=1;
   const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
   nodes.forEach(n=>{const t=n.nodeValue;if(!/[A-Za-z]/.test(t)&&!/\d+(?:st|nd|rd|th)/.test(t))return;
@@ -735,26 +754,85 @@ function makeDoDone(){
 }
 
 /* ═══ НОВОЕ ЗАДАНИЕ: диктант, GR4–5 и рабочая тетрадь, стр. 29 ═══ */
-function presentTheory(returnTo='home'){
+function pcExample(en,ru){
+ return `<button class="exl" data-pc-say="${esc(en)}">🔊 <span class="pc-en">${en}</span><span class="ru2">${ru}</span></button>`;
+}
+function pcStepContent(step){
+ if(step===0)return `
+  <section class="notecard"><h2>Сначала поймём смысл</h2>
+   <p><span class="pc-en">Present</span> значит «настоящее», а <span class="pc-en">Continuous</span> — «длительное, продолжающееся».</p>
+   <p><b>Мы используем это время, когда действие уже началось и продолжается в момент речи.</b> Человек занят этим действием прямо сейчас.</p></section>
+  <section class="readcard"><span class="theorytitle">Сравни два предложения</span>
+   <p class="sub">Обычное, повторяющееся действие:</p>${pcExample("I do my homework every day.","Я делаю домашнее задание каждый день.")}
+   <p class="sub">Действие происходит сейчас:</p>${pcExample("I am doing my homework now.","Я делаю домашнее задание сейчас.")}</section>
+  <div class="evidence"><b>Главное различие</b><br>Если это происходит обычно — нужен <span class="pc-en">Present Simple</span>.<br>Если это происходит прямо сейчас — нужен <span class="pc-en">Present Continuous</span>.</div>`;
+ if(step===1)return `
+  <section class="notecard"><h2>Теперь соберём предложение</h2>
+   <p>Нам нужны <b>две части</b>: помощник и основной глагол.</p>
+   <div class="formula">кто + <mark><span class="pc-en">am / is / are</span></mark> + глагол-<mark><span class="pc-en">ing</span></mark></div>
+   <p><span class="pc-en">am / is / are</span> — формы глагола <span class="pc-en">to be</span>. Они помогают построить время и меняются в зависимости от того, кто действует. Основной глагол показывает само действие и получает окончание <span class="pc-en">-ing</span>.</p></section>
+  <section class="notecard"><h2>Как выбрать помощника</h2>
+   <div class="minihead"><span class="pc-en"><b>I → am</b></span><br><span class="pc-en"><b>you / we / they → are</b></span><br><span class="pc-en"><b>he / she / it → is</b></span></div>
+   ${pcExample("She is working.","Она работает сейчас.")}
+   <p><b>Нельзя:</b> <span class="pc-en">She working.</span> — здесь пропущен помощник.<br><b>Верно:</b> <span class="pc-en">She is working.</span></p></section>
+  <div class="evidence"><b>Проверяем себя</b><br>В предложении должны быть обе части: <span class="pc-en">am / is / are</span> и глагол с <span class="pc-en">-ing</span>.</div>`;
+ if(step===2)return `
+  <section class="notecard"><h2>1. Утверждение — сообщаем о действии</h2>
+   <p>Оставляем помощник на своём месте: после того, кто действует.</p>${pcExample("She is reading.","Она читает сейчас.")}</section>
+  <section class="notecard"><h2>2. Отрицание — говорим, что действие не происходит</h2>
+   <p>После <span class="pc-en">am / is / are</span> добавляем частицу <span class="pc-en">not</span>.</p>
+   ${pcExample("She is not reading.","Она не читает сейчас.")}${pcExample("She isn't reading.","Она не читает сейчас. — краткая форма")}
+   <p><span class="pc-en">isn't = is not</span>, <span class="pc-en">aren't = are not</span>. Для <span class="pc-en">I</span> используем <span class="pc-en">am not</span>.</p></section>
+  <section class="notecard"><h2>3. Вопрос — спрашиваем о действии</h2>
+   <p>Переносим помощник <b>перед тем, кто действует</b>. Окончание <span class="pc-en">-ing</span> остаётся у основного глагола.</p>
+   ${pcExample("Is she reading?","Она сейчас читает?")}${pcExample("Yes, she is.","Да, читает.")}${pcExample("No, she isn't.","Нет, не читает.")}</section>`;
+ if(step===3)return `
+  <section class="notecard"><h2>Как написать глагол с <span class="pc-en">-ing</span></h2>
+   <p>Идём по правилам сверху вниз и смотрим на конец глагола.</p>
+   <ul><li><b>Обычный случай:</b> просто добавляем <span class="pc-en">-ing</span>: <span class="pc-en">work → working</span>, <span class="pc-en">read → reading</span>.</li>
+   <li><b>Немая <span class="pc-en">e</span> в конце:</b> убираем её и добавляем <span class="pc-en">-ing</span>: <span class="pc-en">write → writing</span>, <span class="pc-en">have → having</span>.</li>
+   <li><b>Короткий глагол с одной ударной гласной между согласными:</b> удваиваем последнюю согласную: <span class="pc-en">sit → sitting</span>, <span class="pc-en">swim → swimming</span>.</li>
+   <li><b>Буквы <span class="pc-en">ie</span> в конце:</b> меняем их на <span class="pc-en">y</span>: <span class="pc-en">lie → lying</span>, <span class="pc-en">die → dying</span>.</li>
+   <li><b>Британское написание:</b> в <span class="pc-en">travel → travelling</span> последняя <span class="pc-en">l</span> удваивается.</li></ul></section>
+  <div class="evidence"><b>Не меняем помощник</b><br>Эти правила относятся только к написанию основного глагола. Выбор <span class="pc-en">am / is / are</span> остаётся прежним.</div>`;
+ if(step===4)return `
+  <section class="notecard"><h2>Основной случай: действие происходит сейчас</h2>
+   <p>Слова-подсказки: <span class="pc-en">now</span> — сейчас, <span class="pc-en">right now</span> — прямо сейчас, <span class="pc-en">at the moment</span> — в данный момент.</p>
+   ${pcExample("I am doing my homework now.","Я делаю домашнее задание сейчас.")}
+   <p><b>Для упражнения в рабочей тетради сейчас важнее всего именно этот случай.</b></p></section>
+  <section class="notecard"><h2>Ещё три случая из учебника</h2>
+   <ul><li><b>Действие идёт в текущий период жизни</b>, хотя человек не обязательно занят им в эту секунду. Подсказки: <span class="pc-en">these days</span>, <span class="pc-en">at present</span>.</li></ul>
+   ${pcExample("I am reading a good book these days.","В последнее время я читаю хорошую книгу.")}
+   <ul><li><b>Запланированное будущее</b> — план уже устроен и согласован.</li></ul>
+   ${pcExample("We are flying to Spain tonight.","Мы летим в Испанию сегодня вечером.")}
+   <ul><li><b>Повторяющееся действие раздражает говорящего.</b> Часто используется слово <span class="pc-en">always</span>.</li></ul>
+   ${pcExample("He is always losing his keys.","Он вечно теряет свои ключи. — это раздражает говорящего")}</section>`;
+ return `
+  <section class="notecard"><h2>Краткий конспект для тетради</h2>
+   <p><b>1. Смысл:</b> <span class="pc-en">Present Continuous</span> показывает действие, которое продолжается сейчас.</p>
+   <p><b>2. Формула:</b> кто + <span class="pc-en">am / is / are</span> + глагол-<span class="pc-en">ing</span>.</p>
+   <p><b>3. Выбор помощника:</b> <span class="pc-en">I → am</span>; <span class="pc-en">you / we / they → are</span>; <span class="pc-en">he / she / it → is</span>.</p>
+   <p><b>4. Отрицание:</b> после помощника добавляем <span class="pc-en">not</span>.<br><b>Вопрос:</b> помощник ставим перед тем, кто действует.</p>
+   <p><b>5. Написание:</b> <span class="pc-en">work → working</span>; <span class="pc-en">write → writing</span>; <span class="pc-en">sit → sitting</span>; <span class="pc-en">lie → lying</span>.</p></section>
+  <section class="readcard"><span class="theorytitle">Прочитай и послушай примеры</span><p class="sub">Нажми на предложение, чтобы услышать его целиком. Нажми на отдельное слово, чтобы увидеть перевод и послушать только его.</p>${PC_EXAMPLES.map(([en,ru])=>pcExample(en,ru)).join('')}</section>`;
+}
+function presentTheory(returnTo='home',step=0){
+ step=Math.max(0,Math.min(5,Number.isFinite(step)?step:0));
  stopSpeech();closePop();homeBtn.style.visibility='visible';const S=Store.all();
- scene.innerHTML=`<p class="eyebrow">GR4–5 · Module 5 · мини-теория</p><h1>Present Continuous</h1>
-  <p class="sub">Сначала разберём правило и послушаем примеры. Затем перепиши конспект в тетрадь — именно это просит учитель.</p>
-  <section class="notecard"><h2>1. Формула</h2><div class="formula"><mark>am / is / are</mark> + глагол-<mark>ing</mark></div>
-   <p><b>I am</b> working. · <b>He / she / it is</b> working.<br><b>You / we / they are</b> working.</p></section>
-  <section class="notecard"><h2>2. Три типа предложений</h2>
-   <p><b>Утверждение:</b> She <mark>is reading</mark>.<br><b>Отрицание:</b> She <mark>is not reading</mark>. / She <mark>isn’t reading</mark>.<br><b>Вопрос:</b> <mark>Is</mark> she <mark>reading</mark>?</p>
-   <p>Am not, isn’t и aren’t ставим перед глаголом-ing. В вопросе am / is / are ставим перед подлежащим.</p></section>
-  <section class="notecard"><h2>3. Как добавить -ing</h2>
-   <ul><li>Обычно: work → <mark>working</mark>, read → <mark>reading</mark>.</li><li>Буква -e в написании исчезает: write → <mark>writing</mark>, have → <mark>having</mark>.</li><li>Короткий глагол с одной ударной гласной: sit → <mark>sitting</mark>, swim → <mark>swimming</mark> — согласная удваивается.</li><li>lie → <mark>lying</mark>, die → <mark>dying</mark>: ie меняется на y.</li><li>travel → <mark>travelling</mark> — в британском варианте l удваивается.</li></ul></section>
-  <section class="notecard"><h2>4. Когда используем</h2>
-   <ul><li>Действие происходит <b>сейчас</b>: now, at the moment, right now.</li><li>Действие идёт <b>в текущий период</b>: these days, at present.</li><li><b>Запланированное будущее</b>: We are flying to Spain tonight.</li><li><b>Повторяющееся действие, которое раздражает</b>, с always: He is always losing his keys.</li></ul></section>
-  <section class="readcard"><span class="theorytitle">Послушай примеры</span>${PC_EXAMPLES.map(([en,ru])=>`<button class="exl" data-pc-say="${esc(en)}">🔊 ${en}<span class="ru2">${ru}</span></button>`).join('')}</section>
-  <button class="next alt" id="noteDone">${S.pcNotes?'✓ Конспект записан в тетрадь':'Я записала правило в тетрадь'}</button>
-  <button class="next" id="toPcTasks">${returnTo==='workbook'?'Перейти к упр. 3 →':'Потренироваться на 5 предложениях →'}</button>
+ const titles=['Что это за время?','Как построить предложение','Утверждение, отрицание и вопрос','Как добавить окончание','Когда используем','Конспект и примеры'];
+ scene.innerHTML=`<p class="eyebrow">Правило · шаг ${step+1} из 6 · ${titles[step]}</p><h1><span class="pc-en">Present Continuous</span></h1>
+  <div class="rrail" aria-label="Шаг ${step+1} из 6">${Array.from({length:6},(_,i)=>`<i class="${i<step?'done':i===step?'now':''}"></i>`).join('')}</div>
+  <p class="sub">Разбираем по одному правилу за шаг. Любое английское слово можно нажать: откроются перевод и озвучка.</p>
+  ${pcStepContent(step)}
+  <div class="btnrow">${step>0?'<button class="next alt" id="prevPc">← Назад</button>':''}${step<5?'<button class="next" id="pcNext">Понятно, дальше →</button>':''}</div>
+  ${step===5?`<button class="next alt" id="noteDone">${S.pcNotes?'✓ Конспект записан в тетрадь':'Я записала правило в тетрадь'}</button><button class="next" id="toPcTasks">${returnTo==='workbook'?'Перейти к упр. 3 →':'Потренироваться на 5 предложениях →'}</button>`:''}
   <button class="ghostbtn" id="backHome">← К домашке</button>`;
+ wrapWords(scene);
  scene.querySelectorAll('[data-pc-say]').forEach(b=>b.onclick=()=>say(b.dataset.pcSay));
- document.getElementById('noteDone').onclick=()=>{Store.set({pcNotes:true});Store.mark('present');purr();presentTheory(returnTo);};
- document.getElementById('toPcTasks').onclick=()=>returnTo==='workbook'?workbookStep():workbookStart(2);
+ const next=document.getElementById('pcNext');if(next)next.onclick=()=>presentTheory(returnTo,step+1);
+ const prev=document.getElementById('prevPc');if(prev)prev.onclick=()=>presentTheory(returnTo,step-1);
+ const notes=document.getElementById('noteDone');if(notes)notes.onclick=()=>{Store.set({pcNotes:true});Store.mark('present');notes.textContent='✓ Конспект записан в тетрадь';purr();};
+ const tasks=document.getElementById('toPcTasks');if(tasks)tasks.onclick=()=>returnTo==='workbook'?workbookStep():workbookStart(2);
  document.getElementById('backHome').onclick=home;enter();
 }
 
