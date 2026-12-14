@@ -812,16 +812,32 @@ function wb1Rule(item){
  if(item.a==='makes'||item.a==='does')rule+='<br>Один человек в Present Simple: <mark>he / she / it + -s</mark>, поэтому make → makes, do → does.';
  return rule;
 }
+function wb1Theory(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';
+ const examples=[
+  ["make a phone call","звонить по телефону"],["make my bed","заправлять кровать"],["make mistakes","делать ошибки"],
+  ["do my homework","делать домашнее задание"],["do the shopping","делать покупки"],["do the cleaning","делать уборку"],
+  ["My mother makes different dishes.","Мама готовит разные блюда."],["The teacher does her work.","Учитель выполняет свою работу."]
+ ];
+ scene.innerHTML=`<p class="eyebrow">Рабочая тетрадь, стр. 29 · упр. 1 · теория</p><h1>Make или do?</h1>
+  <p class="sub">Сначала повтори правило и послушай примеры. Потом вернёшься к тому же предложению — результат сохранится.</p>
+  <section class="readcard"><span class="theorytitle"><mark>make</mark> — создаём или получаем результат</span>${examples.slice(0,3).map(([en,ru])=>`<button class="exl" data-wb1-theory-say="${en}">🔊 ${en}<span class="ru2">${ru}</span></button>`).join('')}</section>
+  <section class="readcard"><span class="theorytitle"><mark>do</mark> — выполняем работу</span>${examples.slice(3,6).map(([en,ru])=>`<button class="exl" data-wb1-theory-say="${en}">🔊 ${en}<span class="ru2">${ru}</span></button>`).join('')}</section>
+  <section class="notecard"><h2>Когда makes и does?</h2><p><mark>I / you / we / they</mark> и несколько людей → <b>make / do</b>.<br><mark>he / she / it</mark> или один человек → <b>makes / does</b>.</p><p>My parents <b>do</b> the shopping. Но: my mother <b>makes</b> different dishes.</p>${examples.slice(6).map(([en,ru])=>`<button class="exl" data-wb1-theory-say="${esc(en)}">🔊 ${en}<span class="ru2">${ru}</span></button>`).join('')}</section>
+  <button class="next" id="backToWb1">Понятно, вернуться к заданию →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ scene.querySelectorAll('[data-wb1-theory-say]').forEach(b=>b.onclick=()=>say(b.dataset.wb1TheorySay));
+ document.getElementById('backToWb1').onclick=wb1Step;document.getElementById('backHome').onclick=home;enter();
+}
 function wb1Step(){
  const item=WB1[WI],opts=['make','makes','do','does'];let locked=false;
  scene.innerHTML=`${workbookHeader('Make или do?',WI+1,WB1.length)}<p class="sub">Выбери правильную форму. Обрати внимание: иногда нужны makes или does.</p>
-  <div class="sentencePrompt">${item.q}</div><div class="opts">${opts.map(o=>`<button class="opt" data-wb1="${o}">${o}</button>`).join('')}</div>
+  <button class="speak" id="wb1TheoryBtn">↺ Повторить теорию и примеры</button><div class="sentencePrompt">${item.q}</div><div class="opts">${opts.map(o=>`<button class="opt" data-wb1="${o}">${o}</button>`).join('')}</div>
   <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
  scene.querySelectorAll('[data-wb1]').forEach(b=>b.onclick=()=>{
-  if(locked)return;locked=true;const ok=b.dataset.wb1===item.a;if(ok){WSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`[data-wb1="${item.a}"]`).classList.add('right');scene.querySelectorAll('[data-wb1]').forEach(x=>x.disabled=true);
+  if(locked)return;locked=true;document.getElementById('wb1TheoryBtn').style.display='none';const ok=b.dataset.wb1===item.a;if(ok){WSCORE++;purr();}b.classList.add(ok?'right':'wrong');scene.querySelector(`[data-wb1="${item.a}"]`).classList.add('right');scene.querySelectorAll('[data-wb1]').forEach(x=>x.disabled=true);
   const full=item.q.replace('___',item.a);document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Правильный ответ подсвечен.'}</b><br>${item.q.replace('___',`<mark>${item.a}</mark>`)}<div class="evidence"><b>Правило:</b><br>${wb1Rule(item)}</div><button class="speak" id="replayWb">🔊 Послушать предложение</button>`;
   document.getElementById('replayWb').onclick=()=>say(full);say(full);const nx=document.createElement('button');nx.className='next';nx.textContent=WI===WB1.length-1?'К упр. 2 →':'Дальше →';nx.onclick=workbookNext;document.getElementById('nextBox').appendChild(nx);
- });document.getElementById('backHome').onclick=home;enter();
+ });document.getElementById('wb1TheoryBtn').onclick=wb1Theory;document.getElementById('backHome').onclick=home;enter();
 }
 function wb2Step(){
  const item=WB2[WI];let locked=false;
