@@ -230,6 +230,7 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:1px 3px}
 .notecard h2{font:400 23px/1.25 Georgia,serif;margin:0 0 8px}
 .notecard p,.notecard li{font:15px/1.55 system-ui,sans-serif}
 .notecard ul{padding-left:20px;margin:8px 0}
+.theoryLink{display:block;text-align:center;text-decoration:none}
 .listenNote{border:1px dashed var(--dim);border-radius:12px;padding:12px 14px;margin:12px 0;font:14px/1.45 system-ui,sans-serif;color:var(--dim)}
 .sentencePrompt{font-size:clamp(20px,5.3vw,27px);line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .feedback .speak{margin:10px 0 0}
@@ -368,7 +369,7 @@ function cat(m,p){ if(!Store.catOn())return'';
 const HW=[
   {id:'words',t:'Вокабуляр 5A — к устному опросу',p:'Word List, стр. WL5–6 · 20 слов и выражений',go:'Слова и устный опрос →'},
   {id:'letter',t:'Письмо — послушать, прочитать и понять',p:'Учебник, стр. 46 · письмо Розы для Лиззи',go:'Работать с письмом →'},
-  {id:'dictation',t:'Диктант — 10 фраз с make и do',p:'Учебник, стр. 46, упр. 1 · слушаем и пишем',go:'Начать диктант →'},
+  {id:'dictation',t:'Диктант — 10 фраз с make и do',p:'Учебник, стр. 46, упр. 1 · 3 шага подготовки, затем диктант',go:'Выучить фразы и подготовиться →'},
   {id:'present',t:'Present Continuous — письменный конспект',p:'GR4–5, Module 5 · сначала теория и примеры',go:'Разобрать правило →'},
   {id:'workbook',t:'Рабочая тетрадь — письменные задания',p:'Стр. 29 · упр. 1–3 · 17 вопросов с объяснениями',go:'Выполнить упр. 1–3 →'}
 ];
@@ -504,11 +505,11 @@ const GL={
  "aunt":["тётя","ɑːnt"],"baby":["малыш; baby eels — мальки угря","ˈbeɪbi"],"back":["обратно; back in NY — снова в Нью-Йорке","bæk"],
  "because":["потому что","bɪˈkɒz"],"betsie":["Бетси (имя)","ˈbetsi"],"birthday":["день рождения","ˈbɜːθdeɪ"],"blowing":["дует; to blow — дуть","ˈbləʊɪŋ"],
  "brother":["брат","ˈbrʌðə"],"busy":["занятый","ˈbɪzi"],"buying":["покупают; to buy — покупать","ˈbaɪɪŋ"],"call":["называют; звонить","kɔːl"],
- "can't":["не могу, не можешь (= cannot)","kɑːnt"],"celebrate":["праздновать, отмечать","ˈselɪbreɪt"],"celebrations":["празднования","ˌselɪˈbreɪʃənz"],
+ "cake":["торт","keɪk"],"can't":["не могу, не можешь (= cannot)","kɑːnt"],"celebrate":["праздновать, отмечать","ˈselɪbreɪt"],"celebrations":["празднования","ˌselɪˈbreɪʃənz"],
  "clara":["Клара (имя)","ˈklɑːrə"],"cold":["холодный, холодно","kəʊld"],"council":["городской совет; council workers — работники городских служб","ˈkaʊnsəl"],
  "dad":["папа","dæd"],"december":["декабрь","dɪˈsembə"],"decorating":["украшают; to decorate — украшать","ˈdekəreɪtɪŋ"],
  "decorations":["украшения","ˌdekəˈreɪʃənz"],"del":["исп.: из; Plaza del Sol — название площади","del"],"delicious":["очень вкусный","dɪˈlɪʃəs"],
- "dish":["блюдо","dɪʃ"],"do":["делать; do the shopping — делать покупки","duː"],"doing":["делают; to do — делать","ˈduːɪŋ"],"drinking":["пьёт; to drink — пить","ˈdrɪŋkɪŋ"],"drinks":["напитки","drɪŋks"],
+ "dish":["блюдо","dɪʃ"],"dusting":["вытирать пыль; do the dusting — вытирать пыль","ˈdʌstɪŋ"],"do":["делать; do the shopping — делать покупки","duː"],"doing":["делают; to do — делать","ˈduːɪŋ"],"drinking":["пьёт; to drink — пить","ˈdrɪŋkɪŋ"],"drinks":["напитки","drɪŋks"],
  "eat":["есть, кушать","iːt"],"eating":["едят; to eat — есть","ˈiːtɪŋ"],"eels":["угри","iːlz"],"eve":["канун; New Year’s Eve — канун Нового года","iːv"],
  "everybody":["все","ˈevribɒdi"],"everyone":["все, каждый","ˈevriwʌn"],"everything":["всё","ˈevriθɪŋ"],"excited":["взволнованный, радостно ожидающий","ɪkˈsaɪtɪd"],
  "family":["семья","ˈfæməli"],"favourite":["любимый","ˈfeɪvərɪt"],"food":["еда","fuːd"],"for":["для, ради; as for — что касается","fɔː"],
@@ -525,7 +526,7 @@ const GL={
  "new":["новый","njuː"],"night":["ночь","naɪt"],"nochevieja":["Ночевьеха — канун Нового года в Испании, «старая ночь»","ˌno.tʃeˈβje.xa"],"ny":["Нью-Йорк","ˌen ˈwaɪ"],
  "of":["из, о; of December — декабря","ɒv"],"old":["старый","əʊld"],"on":["в, на; on New Year’s Eve — в канун Нового года","ɒn"],"orange":["апельсиновый","ˈɒrɪndʒ"],
  "our":["наш","aʊə"],"parents":["родители","ˈpeərənts"],"party":["праздник, вечеринка","ˈpɑːti"],"paul":["Пол (имя)","pɔːl"],"paul's":["Пола; Пол + is/has","pɔːlz"],
- "people":["люди","piːpəl"],"picture":["фотография, картинка","ˈpɪktʃə"],"plaza":["площадь (испанское слово)","ˈplɑːzə"],"preparations":["приготовления","ˌprepəˈreɪʃənz"],
+ "people":["люди","piːpəl"],"phone":["телефон; a phone call — телефонный звонок","fəʊn"],"picture":["фотография, картинка","ˈpɪktʃə"],"plaza":["площадь (испанское слово)","ˈplɑːzə"],"preparations":["приготовления","ˌprepəˈreɪʃənz"],
  "presents":["подарки","ˈprezənts"],"ready":["готовый; get ready — готовиться","ˈredi"],"sandwiches":["бутерброды, сэндвичи","ˈsænwɪdʒɪz"],"see":["видеть","siː"],
  "shirt":["рубашка; T-shirt — футболка","ʃɜːt"],"shopping":["покупки; do the shopping — делать покупки","ˈʃɒpɪŋ"],"shops":["магазины","ʃɒps"],
  "sol":["Соль; Plaza del Sol — название площади в Мадриде","sɒl"],"some":["немного, несколько","sʌm"],"spain":["Испания","speɪn"],"spanish":["испанский; Spanish people — испанцы","ˈspænɪʃ"],
@@ -544,9 +545,9 @@ Object.assign(GL,{
  "always":["всегда","ˈɔːlweɪz"],"am":["есть — форма to be для I","æm"],"aren't":["не (= are not)","ɑːnt"],"be":["быть, являться","biː"],
  "book":["книга","bʊk"],"continuous":["длительный, продолжающийся; Present Continuous — настоящее длительное","kənˈtɪnjuəs"],
  "day":["день","deɪ"],"days":["дни; these days — в наши дни, в последнее время","deɪz"],"die":["умирать","daɪ"],"dying":["умирающий; die + -ing","ˈdaɪɪŋ"],
- "every":["каждый","ˈevri"],"flying":["летит, летим; to fly — летать","ˈflaɪɪŋ"],"homework":["домашнее задание","ˈhəʊmwɜːk"],
+ "every":["каждый","ˈevri"],"flying":["летит, летим; to fly — летать","ˈflaɪɪŋ"],"golf":["гольф","ɡɒlf"],"homework":["домашнее задание","ˈhəʊmwɜːk"],
  "ing":["-ing — окончание глагола в Present Continuous","ɪŋ"],"key":["ключ","kiː"],"keys":["ключи","kiːz"],
- "lie":["лежать; в форме lying — лежащий","laɪ"],"losing":["теряет; to lose — терять","ˈluːzɪŋ"],"lying":["лежащий; lie + -ing","ˈlaɪɪŋ"],
+ "lie":["лежать; в форме lying — лежащий","laɪ"],"listen":["слушать; Listen! — Послушай!","ˈlɪsən"],"look":["смотреть; Look! — Смотри!","lʊk"],"losing":["теряет; to lose — терять","ˈluːzɪŋ"],"lying":["лежащий; lie + -ing","ˈlaɪɪŋ"],
  "no":["нет; не","nəʊ"],"not":["не — отрицательная частица","nɒt"],"now":["сейчас","naʊ"],"outside":["на улице, снаружи","ˌaʊtˈsaɪd"],
  "play":["играть","pleɪ"],"playing":["играет, играют; play + -ing","ˈpleɪɪŋ"],"present":["настоящий; at present — в настоящее время","ˈprezənt"],
  "read":["читать","riːd"],"reading":["читает, читают; read + -ing","ˈriːdɪŋ"],"right":["right now — прямо сейчас","raɪt"],
@@ -765,20 +766,25 @@ function pcStepContent(step){
   <section class="readcard"><span class="theorytitle">Сравни два предложения</span>
    <p class="sub">Обычное, повторяющееся действие:</p>${pcExample("I do my homework every day.","Я делаю домашнее задание каждый день.")}
    <p class="sub">Действие происходит сейчас:</p>${pcExample("I am doing my homework now.","Я делаю домашнее задание сейчас.")}</section>
-  <div class="evidence"><b>Главное различие</b><br>Если это происходит обычно — нужен <span class="pc-en">Present Simple</span>.<br>Если это происходит прямо сейчас — нужен <span class="pc-en">Present Continuous</span>.</div>`;
+  <div class="evidence"><b>Главное различие</b><br>Если это происходит обычно — нужен <span class="pc-en">Present Simple</span>.<br>Если это происходит прямо сейчас — нужен <span class="pc-en">Present Continuous</span>.</div>
+  <a class="next alt theoryLink" href="pravila.html#present" target="_blank" rel="noopener">Сначала посмотреть схемы двух времён →</a>`;
  if(step===1)return `
   <section class="notecard"><h2>Теперь соберём предложение</h2>
-   <p>Нам нужны <b>две части</b>: помощник и основной глагол.</p>
+   <p>Нам нужны <b>две части</b>.</p>
+   <div class="minihead"><b>1. Глагол-помощник</b> — маленький глагол, который помогает построить время. Здесь это <span class="pc-en">am / is / are</span>. Он не называет действие.<br><br><b>2. Основной глагол</b> — называет само действие: работать, читать, играть. Здесь у него есть окончание <span class="pc-en">-ing</span>.</div>
    <div class="formula">кто + <mark><span class="pc-en">am / is / are</span></mark> + глагол-<mark><span class="pc-en">ing</span></mark></div>
-   <p><span class="pc-en">am / is / are</span> — формы глагола <span class="pc-en">to be</span>. Они помогают построить время и меняются в зависимости от того, кто действует. Основной глагол показывает само действие и получает окончание <span class="pc-en">-ing</span>.</p></section>
+   <p><span class="pc-en">am / is / are</span> — формы глагола <span class="pc-en">to be</span>. Помощник меняется в зависимости от того, кто действует, а основной глагол получает <span class="pc-en">-ing</span>.</p></section>
   <section class="notecard"><h2>Как выбрать помощника</h2>
    <div class="minihead"><span class="pc-en"><b>I → am</b></span><br><span class="pc-en"><b>you / we / they → are</b></span><br><span class="pc-en"><b>he / she / it → is</b></span></div>
+   <p><b>Разберём по словам:</b><br><mark><span class="pc-en">She</span></mark> — она.<br><mark><span class="pc-en">is</span></mark> — «есть» дословно; здесь это глагол-помощник.<br><mark><span class="pc-en">working</span></mark> — работающая.</p>
+   <div class="evidence"><span class="pc-en"><b>She is working.</b></span><br>Дословная подсказка: «она есть работающая».<br><b>По-русски естественно: «Она работает сейчас».</b></div>
+   <p>Слово «есть» в русском переводе не нужно, но в английском предложении <span class="pc-en">is</span> обязательно.</p>
    ${pcExample("She is working.","Она работает сейчас.")}
-   <p><b>Нельзя:</b> <span class="pc-en">She working.</span> — здесь пропущен помощник.<br><b>Верно:</b> <span class="pc-en">She is working.</span></p></section>
+   <p><b>Нельзя:</b> <span class="pc-en">She working.</span> — здесь пропущен глагол-помощник.<br><b>Верно:</b> <span class="pc-en">She is working.</span></p></section>
   <div class="evidence"><b>Проверяем себя</b><br>В предложении должны быть обе части: <span class="pc-en">am / is / are</span> и глагол с <span class="pc-en">-ing</span>.</div>`;
  if(step===2)return `
   <section class="notecard"><h2>1. Утверждение — сообщаем о действии</h2>
-   <p>Оставляем помощник на своём месте: после того, кто действует.</p>${pcExample("She is reading.","Она читает сейчас.")}</section>
+   <p>Оставляем глагол-помощник <span class="pc-en">am / is / are</span> на своём месте: после того, кто действует.</p>${pcExample("She is reading.","Она читает сейчас.")}</section>
   <section class="notecard"><h2>2. Отрицание — говорим, что действие не происходит</h2>
    <p>После <span class="pc-en">am / is / are</span> добавляем частицу <span class="pc-en">not</span>.</p>
    ${pcExample("She is not reading.","Она не читает сейчас.")}${pcExample("She isn't reading.","Она не читает сейчас. — краткая форма")}
@@ -800,6 +806,21 @@ function pcStepContent(step){
    <p>Слова-подсказки: <span class="pc-en">now</span> — сейчас, <span class="pc-en">right now</span> — прямо сейчас, <span class="pc-en">at the moment</span> — в данный момент.</p>
    ${pcExample("I am doing my homework now.","Я делаю домашнее задание сейчас.")}
    <p><b>Для упражнения в рабочей тетради сейчас важнее всего именно этот случай.</b></p></section>
+  <section class="notecard"><h2>Как работают слова-подсказки</h2>
+   <p><mark><span class="pc-en">now</span></mark> — «сейчас». <b>Видим <span class="pc-en">now</span> → скорее всего, действие происходит в момент речи → нужны <span class="pc-en">am / is / are</span> + глагол-<span class="pc-en">ing</span>.</b></p>
+   <p><mark><span class="pc-en">right now</span></mark> — «прямо сейчас». Слова усиливают мысль: действие происходит именно в эту минуту.</p>
+   <p><mark><span class="pc-en">at the moment</span></mark> — «в данный момент, сейчас». Это три слова, но одна подсказка с тем же смыслом.</p>
+   <p><mark><span class="pc-en">Look!</span></mark> — «Смотри!» и <mark><span class="pc-en">Listen!</span></mark> — «Послушай!» Так говорящий просит обратить внимание на действие, которое происходит сейчас.</p>
+   <div class="evidence"><b>Алгоритм решения</b><br>1. Находим подсказку.<br>2. Спрашиваем: «Это обычно или прямо сейчас?»<br>3. Если сейчас — выбираем <span class="pc-en">am / is / are</span> по тому, кто действует.<br>4. Добавляем <span class="pc-en">-ing</span> к основному глаголу.<br>5. Перечитываем всё предложение и проверяем обе части глагола.</div>
+   <p>Если слова-подсказки нет, смотрим на смысл: человек делает это прямо сейчас или обычно? Слова помогают, но не заменяют понимание предложения.</p></section>
+  <section class="readcard"><span class="theorytitle">Разберём задание по шагам</span>
+   <p class="sentencePrompt"><span class="pc-en">They / play / golf / now.</span></p>
+   <ol><li><span class="pc-en">now</span> — действие происходит сейчас, значит нужен <span class="pc-en">Present Continuous</span>.</li>
+    <li><span class="pc-en">They</span> — «они», поэтому помощник — <span class="pc-en">are</span>.</li>
+    <li><span class="pc-en">play → playing</span> — добавляем окончание <span class="pc-en">-ing</span>.</li>
+    <li>Остальные слова оставляем на своих местах.</li></ol>
+   ${pcExample("They are playing golf now.","Они сейчас играют в гольф.")}
+   <p><b>Проверка:</b> <span class="pc-en">are</span> — помощник, <span class="pc-en">playing</span> — основной глагол с <span class="pc-en">-ing</span>. Обе части на месте.</p></section>
   <section class="notecard"><h2>Ещё три случая из учебника</h2>
    <ul><li><b>Действие идёт в текущий период жизни</b>, хотя человек не обязательно занят им в эту секунду. Подсказки: <span class="pc-en">these days</span>, <span class="pc-en">at present</span>.</li></ul>
    ${pcExample("I am reading a good book these days.","В последнее время я читаю хорошую книгу.")}
@@ -836,41 +857,124 @@ function presentTheory(returnTo='home',step=0){
  document.getElementById('backHome').onclick=home;enter();
 }
 
-let DI=0,DSCORE=0;
+let DI=0,DSCORE=0,DITEMS=MAKEDO,DERR=[];
+let DLI=0,DLSCORE=0,DLITEMS=MAKEDO,DLERR=[];
+let DSI=0,DSSCORE=0,DSITEMS=MAKEDO,DSERR=[];
 function dictationStart(){
  stopSpeech();closePop();homeBtn.style.visibility='visible';
- scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46, упр. 1 · подготовка</p><h1>10 фраз к диктанту</h1>
-  <p class="sub">Сначала послушай каждую фразу и прочитай её вслух. Потом нажми «К диктанту»: будешь слушать и печатать по-английски.</p>
-  <section class="readcard">${MAKEDO.map(item=>`<button class="exl" data-dict-say="${phraseOf(item)}">🔊 ${phraseOf(item)}<span class="ru2">${item.ru}</span></button>`).join('')}</section>
-  <button class="next" id="beginDictation">К диктанту →</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
- scene.querySelectorAll('[data-dict-say]').forEach(b=>b.onclick=()=>say(b.dataset.dictSay));
- document.getElementById('beginDictation').onclick=()=>{DI=0;DSCORE=0;dictationStep();};document.getElementById('backHome').onclick=home;enter();
+ scene.innerHTML=`<p class="eyebrow">Учебник, стр. 46, упр. 1 · сначала учим</p><h1>Подготовимся к диктанту</h1>
+  <p class="sub">Диктант — это проверка того, что уже выучено. Поэтому сначала знакомимся с фразами, потом вспоминаем их без образца, и только в конце пишем диктант.</p>
+  <section class="notecard"><h2>Учим целиком: глагол + слова после него</h2>
+   <p><span class="pc-en"><b>make</b></span> — создаём, готовим или мастерим: <span class="pc-en">make tea, make a cake</span>.</p>
+   <p><span class="pc-en"><b>do</b></span> — выполняем работу или домашние дела: <span class="pc-en">do your homework, do the shopping</span>.</p>
+   <p>Некоторые сочетания просто запоминаем целиком, например <span class="pc-en">make a phone call</span>.</p></section>
+  <ul class="hw">
+   <li><div><b>1. Посмотри, послушай и прочитай</b><small>Перевод, произношение и смысл каждой фразы.</small><button class="go" id="prepFamiliar">Начать знакомство →</button></div></li>
+   <li><div><b>2. Вспомни по русскому переводу</b><small>Выбери правильную английскую фразу из трёх.</small><button class="go" id="prepChoice">Проверить понимание →</button></div></li>
+   <li><div><b>3. Посмотри — закрой — напиши — проверь</b><small>Сначала образец виден, потом пишешь по памяти.</small><button class="go" id="prepSpelling">Потренировать написание →</button></div></li>
+   <li><div><b>4. Напиши диктант</b><small>Только звук и поле для ответа, без перевода и образца.</small><button class="go" id="prepDictation">К диктанту →</button></div></li>
+  </ul>
+  <p class="smallnote">Можно пройти шаги по порядку или вернуться к нужному. Для первого раза начни с шага 1.</p>
+  <button class="ghostbtn" id="backHome">← К домашке</button>`;
+ document.getElementById('prepFamiliar').onclick=dictationFamiliar;
+ document.getElementById('prepChoice').onclick=()=>choiceStart();
+ document.getElementById('prepSpelling').onclick=()=>spellingStart();
+ document.getElementById('prepDictation').onclick=()=>dictationRun();
+ document.getElementById('backHome').onclick=home;wrapWords(scene);enter();
 }
+function dictationFamiliar(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';
+ scene.innerHTML=`<p class="eyebrow">Подготовка к диктанту · шаг 1 из 4</p><h1>Посмотри и послушай</h1>
+  <p class="sub">Нажми на громкоговоритель и послушай фразу. Прочитай её вслух, сравни с переводом. Отдельное слово тоже можно нажать: откроются перевод и озвучка.</p>
+  <section class="readcard">${MAKEDO.map(item=>`<button class="exl" data-dict-say="${phraseOf(item)}">🔊 <span class="pc-en">${phraseOf(item)}</span><span class="ru2">${item.ru}</span></button>`).join('')}</section>
+  <div class="evidence"><b>Не просто читаем глазами</b><br>Послушал → повторил вслух → назвал перевод → обратил внимание на трудное написание.</div>
+  <button class="next" id="toChoice">Дальше: вспомнить по переводу →</button><button class="ghostbtn" id="backPrep">← Все этапы</button>`;
+ scene.querySelectorAll('[data-dict-say]').forEach(b=>b.onclick=()=>say(b.dataset.dictSay));
+ document.getElementById('toChoice').onclick=()=>choiceStart();document.getElementById('backPrep').onclick=dictationStart;wrapWords(scene);enter();
+}
+function choiceStart(items=MAKEDO){DLITEMS=items;DLI=0;DLSCORE=0;DLERR=[];choiceStep();}
+function choiceStep(){
+ if(DLI>=DLITEMS.length)return choiceDone();stopSpeech();homeBtn.style.visibility='visible';const item=DLITEMS[DLI],answer=phraseOf(item);
+ const wrong=MAKEDO.filter(x=>x!==item),opts=[item,wrong[DLI%wrong.length],wrong[(DLI+4)%wrong.length]],shift=DLI%3;
+ const ordered=opts.map((_,i)=>opts[(i+shift)%opts.length]);
+ scene.innerHTML=`<p class="eyebrow">Подготовка · шаг 2 из 4 · ${DLI+1} из ${DLITEMS.length}</p><h1>Вспомни по переводу</h1>
+  <p class="sub">Это ещё не диктант: здесь проверяем, что ты узнаёшь нужное выражение и понимаешь его смысл.</p>
+  <div class="sentencePrompt">${item.ru}</div><div class="opts">${ordered.map(o=>`<button class="opt" data-choice="${phraseOf(o)}">${phraseOf(o)}</button>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backPrep">← Все этапы</button>`;
+ scene.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+  const ok=b.dataset.choice===answer;if(ok){DLSCORE++;purr();}else if(!DLERR.includes(item))DLERR.push(item);
+  scene.querySelectorAll('[data-choice]').forEach(x=>{x.disabled=true;if(x.dataset.choice===answer)x.classList.add('right');});if(!ok)b.classList.add('wrong');
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Правильное выражение:'}</b><br><span class="pc-en"><mark>${answer}</mark></span> — ${item.ru}.<div class="evidence"><b>Запоминаем:</b><br><span class="pc-en">${makeDoRule(item)}</span></div><button class="speak" id="replayChoice" type="button">🔊 Послушать фразу</button>`;
+  document.getElementById('replayChoice').onclick=()=>say(answer);say(answer);
+  const nx=document.createElement('button');nx.className='next';nx.textContent=DLI===DLITEMS.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DLI++;choiceStep();};document.getElementById('nextBox').appendChild(nx);wrapWords(scene);
+ });document.getElementById('backPrep').onclick=dictationStart;enter();
+}
+function choiceDone(){
+ if(DLITEMS===MAKEDO)Store.set({dictChoiceBest:Math.max(Store.all().dictChoiceBest||0,DLSCORE)});
+ scene.innerHTML=`<p class="eyebrow">Шаг 2 · результат</p><h1>${DLSCORE} из ${DLITEMS.length}</h1>
+  <p class="sub">Теперь фразы не просто видны в списке: ты вспоминала их по смыслу. Следующий шаг — самостоятельно восстановить написание.</p>
+  ${DLERR.length?'<button class="next alt" id="repeatChoice">Повторить только ошибки →</button>':''}
+  <button class="next" id="toSpelling">Дальше: тренируем написание →</button><button class="ghostbtn" id="backPrep">← Все этапы</button>`;
+ const rep=document.getElementById('repeatChoice');if(rep)rep.onclick=()=>choiceStart(DLERR);
+ document.getElementById('toSpelling').onclick=()=>spellingStart();document.getElementById('backPrep').onclick=dictationStart;enter();
+}
+function spellingStart(items=MAKEDO){DSITEMS=items;DSI=0;DSSCORE=0;DSERR=[];spellingStep();}
+function spellingStep(){
+ if(DSI>=DSITEMS.length)return spellingDone();stopSpeech();homeBtn.style.visibility='visible';const item=DSITEMS[DSI],answer=phraseOf(item);
+ scene.innerHTML=`<p class="eyebrow">Подготовка · шаг 3 из 4 · ${DSI+1} из ${DSITEMS.length}</p><h1>Посмотри и запомни</h1>
+  <p class="sub">1. Посмотри на фразу и послушай. 2. Прочитай вслух. 3. Нажми «Закрыть и написать». 4. Напиши по памяти и проверь.</p>
+  <div class="sentencePrompt" id="spellModel"><span class="pc-en">${answer}</span><span class="ru2">${item.ru}</span></div>
+  <div class="ctl"><button class="speak" id="hearSpell">🔊 Послушать</button><button class="speak" id="coverSpell">Закрыть и написать</button></div>
+  <form id="spellForm"><label for="spellInput" class="smallnote">${item.ru} — напиши по-английски</label><input class="answerinput" id="spellInput" autocomplete="off" autocapitalize="off" spellcheck="false" required disabled><button class="next" id="checkSpell" type="submit" disabled>Проверить написание</button></form>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backPrep">← Все этапы</button>`;
+ document.getElementById('hearSpell').onclick=()=>say(answer);document.getElementById('backPrep').onclick=dictationStart;
+ document.getElementById('coverSpell').onclick=()=>{document.getElementById('spellModel').style.display='none';document.getElementById('coverSpell').disabled=true;document.getElementById('spellInput').disabled=false;document.getElementById('checkSpell').disabled=false;document.getElementById('spellInput').focus();};
+ document.getElementById('spellForm').onsubmit=e=>{
+  e.preventDefault();const input=document.getElementById('spellInput'),value=normAnswer(input.value);if(!value)return;
+  const accepted=[normAnswer(answer)];if(answer==='do the washing-up')accepted.push('do the washing up');const ok=accepted.includes(value);if(ok){DSSCORE++;purr();}else if(!DSERR.includes(item))DSERR.push(item);
+  input.disabled=true;document.getElementById('checkSpell').disabled=true;document.getElementById('spellModel').style.display='';
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно по памяти!':'Сравни своё написание с образцом:'}</b><br><span class="pc-en"><mark>${answer}</mark></span> — ${item.ru}.<div class="evidence"><b>Запоминаем:</b><br><span class="pc-en">${makeDoRule(item)}</span></div><button class="speak" id="replaySpell" type="button">🔊 Послушать ещё раз</button>`;
+  document.getElementById('replaySpell').onclick=()=>say(answer);say(answer);
+  const nx=document.createElement('button');nx.className='next';nx.textContent=DSI===DSITEMS.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DSI++;spellingStep();};document.getElementById('nextBox').appendChild(nx);wrapWords(scene);
+ };wrapWords(scene);enter();
+}
+function spellingDone(){
+ if(DSITEMS===MAKEDO)Store.set({dictSpellBest:Math.max(Store.all().dictSpellBest||0,DSSCORE)});
+ scene.innerHTML=`<p class="eyebrow">Шаг 3 · результат</p><h1>${DSSCORE} из ${DSITEMS.length}</h1>
+  <p class="sub">Ты уже писала фразы без открытого образца. Если были ошибки, сначала повтори только их. Если всё получилось — можно переходить к диктанту.</p>
+  ${DSERR.length?'<button class="next alt" id="repeatSpelling">Ещё раз написать ошибки →</button>':''}
+  <button class="next" id="toDictation">Перейти к диктанту →</button><button class="ghostbtn" id="backPrep">← Все этапы</button>`;
+ const rep=document.getElementById('repeatSpelling');if(rep)rep.onclick=()=>spellingStart(DSERR);
+ document.getElementById('toDictation').onclick=()=>dictationRun();document.getElementById('backPrep').onclick=dictationStart;enter();
+}
+function dictationRun(items=MAKEDO){DITEMS=items;DI=0;DSCORE=0;DERR=[];dictationStep();}
 function dictationStep(){
- if(DI>=MAKEDO.length)return dictationDone();stopSpeech();homeBtn.style.visibility='visible';const item=MAKEDO[DI],answer=phraseOf(item);
- scene.innerHTML=`<p class="eyebrow">Диктант · ${DI+1} из ${MAKEDO.length}</p><h1>Послушай и напиши</h1>
-  <p class="sub">Можно прослушать несколько раз. Регистр и точка в конце не важны.</p>
+ if(DI>=DITEMS.length)return dictationDone();stopSpeech();homeBtn.style.visibility='visible';const item=DITEMS[DI],answer=phraseOf(item);
+ scene.innerHTML=`<p class="eyebrow">Шаг 4 · Диктант · ${DI+1} из ${DITEMS.length}</p><h1>Послушай и напиши</h1>
+  <p class="sub">Теперь проверяем результат: перевода и написанного образца нет. Можно прослушать несколько раз. Регистр и точка в конце не важны.</p>
   <button class="speak" id="hearPhrase">🔊 Послушать фразу</button>
   <form id="dictForm"><label for="dictInput" class="smallnote">Английское выражение</label><input class="answerinput" id="dictInput" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="next" id="checkDict" type="submit">Проверить</button></form>
-  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
- document.getElementById('hearPhrase').onclick=()=>say(answer);document.getElementById('backHome').onclick=home;
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backPrep">← Вернуться к подготовке</button>`;
+ document.getElementById('hearPhrase').onclick=()=>say(answer);document.getElementById('backPrep').onclick=dictationStart;
  document.getElementById('dictForm').onsubmit=e=>{
   e.preventDefault();const input=document.getElementById('dictInput'),value=normAnswer(input.value);if(!value)return;
-  const accepted=[normAnswer(answer)];if(answer==='do the washing-up')accepted.push('do the washing up');const ok=accepted.includes(value);if(ok){DSCORE++;purr();}
+  const accepted=[normAnswer(answer)];if(answer==='do the washing-up')accepted.push('do the washing up');const ok=accepted.includes(value);if(ok){DSCORE++;purr();}else if(!DERR.includes(item))DERR.push(item);
   input.disabled=true;document.getElementById('checkDict').disabled=true;
-  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Проверь правильное написание:'}</b><br><mark>${answer}</mark> — ${item.ru}.<div class="evidence"><b>Правило:</b><br>${makeDoRule(item)}</div><button class="speak" id="replayDict" type="button">🔊 Послушать ещё раз</button>`;
+  document.getElementById('fb').innerHTML=`<b>${ok?'Верно!':'Проверь правильное написание:'}</b><br><span class="pc-en"><mark>${answer}</mark></span> — ${item.ru}.<div class="evidence"><b>Правило:</b><br><span class="pc-en">${makeDoRule(item)}</span></div><button class="speak" id="replayDict" type="button">🔊 Послушать ещё раз</button>`;
   document.getElementById('replayDict').onclick=()=>say(answer);say(answer);
-  const nx=document.createElement('button');nx.className='next';nx.textContent=DI===MAKEDO.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DI++;dictationStep();};document.getElementById('nextBox').appendChild(nx);
+  const nx=document.createElement('button');nx.className='next';nx.textContent=DI===DITEMS.length-1?'Результат →':'Следующая фраза →';nx.onclick=()=>{DI++;dictationStep();};document.getElementById('nextBox').appendChild(nx);wrapWords(scene);
  };
  enter();setTimeout(()=>document.getElementById('dictInput')?.focus(),100);
 }
 function dictationDone(){
- Store.set({dictationBest:Math.max(Store.all().dictationBest||0,DSCORE)});Store.mark('dictation');
- scene.innerHTML=`<p class="eyebrow">Диктант · результат</p><h1>${DSCORE} из ${MAKEDO.length}</h1>
-  <p class="sub">После каждого ответа ты увидела правильное написание и правило. Ошибки можно закрепить ещё одним спокойным заходом.</p>
-  ${bubble(DSCORE===10?'happy':'calm',DSCORE===10?'Все десять фраз написаны верно. Отличная работа!':'Диктант пройден. Повтори фразы, где пришлось посмотреть правильное написание.')}
-  <button class="next" id="againDict">Пройти ещё раз</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
- document.getElementById('againDict').onclick=dictationStart;document.getElementById('backHome').onclick=home;enter();
+ const total=DITEMS.length,full=DITEMS===MAKEDO;if(full){Store.set({dictationBest:Math.max(Store.all().dictationBest||0,DSCORE)});Store.mark('dictation');}
+ scene.innerHTML=`<p class="eyebrow">Диктант · результат</p><h1>${DSCORE} из ${total}</h1>
+  <p class="sub">После каждого ответа ты увидела правильное написание, правило и услышала фразу. Ошибки — это список того, что повторим следующим коротким заходом.</p>
+  ${bubble(DSCORE===total?'happy':'calm',DSCORE===total?'Все фразы написаны верно. Отличная работа!':'Диктант пройден. Теперь повтори только фразы, где пришлось посмотреть правильное написание.')}
+  ${DERR.length?'<button class="next alt" id="repeatDictErrors">Повторить только ошибки →</button>':''}
+  <button class="next" id="againDict">Пройти весь диктант ещё раз</button><button class="ghostbtn" id="backPrep">← К этапам подготовки</button><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ const rep=document.getElementById('repeatDictErrors');if(rep)rep.onclick=()=>dictationRun(DERR);
+ document.getElementById('againDict').onclick=()=>dictationRun();document.getElementById('backPrep').onclick=dictationStart;document.getElementById('backHome').onclick=home;enter();
 }
 
 let WPART=0,WI=0,WSCORE=0,WFULL=true;

@@ -78,6 +78,14 @@ mark.past{background:var(--past-bg);color:var(--past)} mark.to{background:var(--
 .mod-h small{font:13px/1.3 var(--f-body);color:var(--dim);margin-top:3px}
 .qpic{display:flex;justify-content:center;margin:4px 0 6px}
 .qpic svg{width:min(220px,62vw);height:auto}
+.timeline-svg{display:block;width:100%;height:auto;margin:4px 0 10px}
+.scheme-title{font:600 17px/1.3 var(--f-body);margin:14px 0 2px}
+.pcFormula{display:flex;align-items:stretch;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.pcFormula>div{flex:1;min-width:105px;max-width:180px;padding:12px 8px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--paper)}
+.pcFormula>b{align-self:center;font:400 24px/1 var(--f-display)}
+.pcFormula strong{display:block;font:600 20px/1.3 var(--f-body);color:var(--clay)}
+.pcFormula small{display:block;margin-top:5px;color:var(--dim);font-size:13px;line-height:1.35}
+.pcSteps{padding-left:22px;margin:12px 0}.pcSteps li{margin:8px 0;line-height:1.5}
 .places{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 14px}
 .pl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 8px;text-align:center}
 .pl svg{width:100%;height:auto;display:block}
@@ -512,6 +520,43 @@ function mouthSVG(k){
   </svg>`;
 }
 
+/* Линия времени: сначала место действия, потом повторяемость или длительность. */
+function timeMapSVG(){
+ return `<svg class="timeline-svg" viewBox="0 0 520 112" role="img" aria-label="Линия времени: прошлое, сейчас, будущее">
+  <line x1="32" y1="54" x2="486" y2="54" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M486 54 l-14 -8 v16 Z" fill="var(--ink)"/>
+  <circle cx="260" cy="54" r="11" fill="var(--ginger)"/><line x1="260" y1="25" x2="260" y2="83" stroke="var(--ginger)" stroke-width="3"/>
+  <text x="92" y="32" text-anchor="middle" font-size="17" font-weight="600" fill="var(--ink)" font-family="system-ui">ПРОШЛОЕ</text>
+  <text x="260" y="18" text-anchor="middle" font-size="17" font-weight="700" fill="var(--clay)" font-family="system-ui">СЕЙЧАС</text>
+  <text x="416" y="32" text-anchor="middle" font-size="17" font-weight="600" fill="var(--ink)" font-family="system-ui">БУДУЩЕЕ</text>
+  <text x="92" y="86" text-anchor="middle" font-size="14" fill="var(--dim)" font-family="system-ui">вчера</text>
+  <text x="260" y="103" text-anchor="middle" font-size="14" fill="var(--dim)" font-family="system-ui">момент речи</text>
+  <text x="416" y="86" text-anchor="middle" font-size="14" fill="var(--dim)" font-family="system-ui">завтра</text></svg>`;
+}
+function presentSchemeSVG(kind){
+ if(kind==='simple')return `<svg class="timeline-svg" viewBox="0 0 520 128" role="img" aria-label="Present Simple: действие повторяется обычно">
+  <line x1="28" y1="62" x2="488" y2="62" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M488 62 l-14 -8 v16 Z" fill="var(--ink)"/>
+  ${[70,150,230,310,390,460].map(x=>`<circle cx="${x}" cy="62" r="10" fill="var(--moss)"/>`).join('')}
+  <line x1="230" y1="25" x2="230" y2="95" stroke="var(--ginger)" stroke-width="3" stroke-dasharray="5 4"/>
+  <text x="230" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="var(--clay)" font-family="system-ui">СЕЙЧАС</text>
+  <text x="260" y="112" text-anchor="middle" font-size="16" fill="var(--moss)" font-family="system-ui">повторяется: обычно, каждый день</text></svg>`;
+ return `<svg class="timeline-svg" viewBox="0 0 520 128" role="img" aria-label="Present Continuous: действие продолжается сейчас">
+  <line x1="28" y1="62" x2="488" y2="62" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M488 62 l-14 -8 v16 Z" fill="var(--ink)"/>
+  <line x1="128" y1="62" x2="400" y2="62" stroke="var(--moss)" stroke-width="18" stroke-linecap="round" opacity=".8"/>
+  <circle cx="128" cy="62" r="9" fill="var(--moss)"/><line x1="270" y1="22" x2="270" y2="99" stroke="var(--ginger)" stroke-width="4"/>
+  <text x="270" y="16" text-anchor="middle" font-size="15" font-weight="700" fill="var(--clay)" font-family="system-ui">СЕЙЧАС</text>
+  <text x="128" y="105" text-anchor="middle" font-size="14" fill="var(--dim)" font-family="system-ui">уже началось</text>
+  <text x="394" y="105" text-anchor="middle" font-size="14" fill="var(--dim)" font-family="system-ui">ещё продолжается</text></svg>`;
+}
+function tenseSchemes(){
+ return `<div class="card"><p class="eyebrow" style="margin-bottom:8px">Сначала представим время</p>${timeMapSVG()}
+  <p class="sub">О настоящем можно говорить по-разному. Задай себе один вопрос: <b>это происходит обычно или прямо сейчас?</b></p>
+  <h2 class="scheme-title">1. Обычно — действие повторяется</h2>${presentSchemeSVG('simple')}
+  <p><b>Present Simple</b>: привычка, распорядок, обычное действие. Точки на линии повторяются до и после сегодняшнего дня.</p>
+  <h2 class="scheme-title">2. Прямо сейчас — действие длится</h2>${presentSchemeSVG('continuous')}
+  <p style="margin-bottom:0"><b>Present Continuous</b>: действие уже началось и ещё не закончилось в момент речи. Зелёная полоса — сам процесс.</p></div>`;
+}
+
 Object.assign(LESSONS,{
  tobe:{icon:'🟰',title:'to be — am, is, are',sub:'«быть», «являться» — то, чего нет в русском',
   rule:()=>table([['I am','я','I\'m eleven. — Мне одиннадцать.'],['he / she / it is','он, она, оно','Mashka is ginger. — Машка рыжая.','p-which'],['we / you / they are','мы, вы, ты, они','Niko and Iki are my pets.','p-that']])+
@@ -569,10 +614,28 @@ Object.assign(LESSONS,{
    ...shf([C('Я помогу тебе.','I\'ll help you.',['I will helps you.','I will to help you.'],'После will — голый глагол.'),C('Завтра будет дождь.','It will rain tomorrow.',['It rains tomorrow.','It will rains tomorrow.'],'будущее → <b>will rain</b>.'),C('Я буду осторожной на дороге.','I will be careful on the road.',['I will careful on the road.','I be careful on the road.'],'«буду» → <b>will be</b>.')]).slice(0,3)]},
 
  present:{icon:'⏱️',title:'Present Simple и Continuous',sub:'«обычно» или «прямо сейчас»',
-  rule:()=>table([['Present Simple','<b>обычно, всегда, каждый день</b>','I go to school every day. · She <b>goes</b> (he/she/it + s)'],['Present Continuous','<b>прямо сейчас</b> — am/is/are + -ing','Look! Niko is eating a cucumber.','p-which']])+
-   `<div class="card"><p class="eyebrow" style="margin-bottom:8px">Слова-подсказки</p>
+  rule:()=>tenseSchemes()+table([['Present Simple','<b>обычно, всегда, каждый день</b>','I go to school every day. · She <b>goes</b> (he/she/it + s)'],['Present Continuous','<b>прямо сейчас</b> — am/is/are + -ing','Look! Niko is eating a cucumber.','p-which']])+
+   `<div class="card"><p class="eyebrow" style="margin-bottom:8px">Формула Present Continuous</p>
+    <p><b>Глагол-помощник</b> — маленький глагол, который помогает построить время. Здесь это <b>am / is / are</b>. Он не называет действие: действие называет основной глагол с окончанием <b>-ing</b>.</p>
+    <div class="pcFormula" aria-label="кто + am, is или are + основной глагол с окончанием ing">
+     <div><strong>кто</strong><small>совершает действие</small></div><b>+</b>
+     <div><strong>am / is / are</strong><small>глагол-помощник</small></div><b>+</b>
+     <div><strong>глагол-ing</strong><small>само действие</small></div>
+    </div>
+    <ol class="pcSteps"><li><b>Определи, кто действует:</b> I → am; you / we / they → are; he / she / it → is.</li>
+     <li><b>Поставь нужного помощника</b> после того, кто действует.</li>
+     <li><b>Добавь основной глагол с -ing:</b> work → working, read → reading.</li></ol>
+    <p><b>Разберём She is working по словам:</b> She — «она»; is — дословно «есть», здесь глагол-помощник; working — «работающая».</p>
+    <p class="tip"><b>She is working.</b><br>Дословная подсказка: «она есть работающая». Так мы видим устройство английского предложения, но по-русски естественно: <b>«Она работает сейчас».</b><br>Русское «есть» в переводе не нужно, а английское <b>is</b> обязательно: нельзя написать She working.</p></div>
+   <div class="card"><p class="eyebrow" style="margin-bottom:8px">Слова-подсказки</p>
     <p style="margin:0 0 6px"><mark class="who">Simple</mark> every day · usually · always · often · sometimes · never · on Mondays</p>
-    <p style="margin:0"><mark class="which">Continuous</mark> now · right now · at the moment · Look! · Listen!</p></div>
+    <p style="margin:0"><mark class="which">Continuous</mark> now · right now · at the moment · Look! · Listen!</p>
+    <h2 class="scheme-title">Как подсказка помогает выбрать время</h2>
+    <p><mark class="which">now</mark> — «сейчас». Видим это слово → скорее всего, действие происходит в момент речи → собираем <b>am / is / are + глагол-ing</b>: She <b>is working</b> now.</p>
+    <p><mark class="which">right now</mark> — «прямо сейчас», а <mark class="which">at the moment</mark> — «в данный момент». Смысл тот же: действие уже идёт. Например: They <b>are playing</b> right now.</p>
+    <p><mark class="which">Look!</mark> — «Смотри!» и <mark class="which">Listen!</mark> — «Послушай!» Говорящий обращает внимание на то, что происходит сейчас: Look! Niko <b>is eating</b>.</p>
+    <p><mark class="who">every day, usually, often, sometimes, never</mark> говорят о повторении: каждый день, обычно, часто, иногда, никогда. Значит, скорее всего, нужен <b>Present Simple</b>: I <b>go</b> to school every day.</p>
+    <p class="tip"><b>Порядок решения:</b> ① найди слово-подсказку → ② спроси «обычно или сейчас?» → ③ выбери время → ④ собери глагол по формуле. Подсказка помогает, но смысл предложения всё равно главнее.</p></div>
    <p class="sub">Ловушка Simple: <b>he/she/it</b> → глагол с <b>-s</b>: Mashka sleep<b>s</b>. Ловушка Continuous: не забыть <b>am/is/are</b>: Niko <b>is</b> eating.</p>`+
    where([['📅','Распорядок дня','I get up at seven. I go to school by bus.'],['🖼️','Описать картинку (на устном зачёте!)','In the picture, a boy is crossing the road.'],['📞','Что делаешь сейчас','— What are you doing? — I\'m doing my homework.'],['🐱','Привычки','Mashka always sleeps after lunch.']]),
   examples:[ex('Mashka <mark class="who">sleeps</mark> every day.','Машка спит каждый день. (обычно)'),ex('Look! Mashka <mark class="which">is washing</mark>.','Смотри! Машка умывается. (сейчас)'),ex('Iki usually <mark class="who">runs</mark> at night.','Ики обычно бегает ночью.'),ex('Listen! Iki <mark class="which">is running</mark> in his wheel.','Слышишь? Ики бегает в колесе.'),ex('In the picture, a girl <mark class="which">is crossing</mark> the road.','На картинке девочка переходит дорогу.'),ex('I <mark class="who">wear</mark> a helmet when I ride my bike.','Я надеваю шлем, когда катаюсь.')],
