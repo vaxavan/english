@@ -225,6 +225,12 @@ mark{background:#ffe7a8;color:inherit;border-radius:3px;padding:1px 3px}
 .answerinput{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:12px 14px;font:18px/1.4 system-ui,sans-serif;margin:8px 0}
 .answerinput:focus{outline:3px solid rgba(47,107,70,.25);border-color:var(--moss)}
 .answerinput:disabled{background:var(--paper);color:var(--dim)}
+.audioPlayer{display:block;width:100%;margin:10px 0 8px;min-height:44px}
+.matchRow{display:grid;grid-template-columns:minmax(70px,1fr) minmax(150px,2fr);gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}
+.matchRow.ok{border-color:var(--moss);background:#e8f2ea}.matchRow.bad{border-color:var(--clay);background:#f6e7e2}
+.matchSelect{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:8px;font:16px/1.3 system-ui,sans-serif}
+.listenEvidence{padding:10px 0;border-top:1px dashed var(--line)}.listenEvidence p{margin:4px 0}
+@media (max-width:380px){.matchRow{grid-template-columns:64px minmax(0,1fr);padding:10px 8px}.matchSelect{font-size:15px}}
 .formula{font-size:clamp(23px,6vw,31px);line-height:1.45;text-align:center;margin:8px 0 12px}
 .notecard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:10px 0}
 .notecard h2{font:400 23px/1.25 Georgia,serif;margin:0 0 8px}
@@ -371,7 +377,8 @@ const HW=[
   {id:'letter',t:'Письмо — послушать, прочитать и понять',p:'Учебник, стр. 46 · письмо Розы для Лиззи',go:'Работать с письмом →'},
   {id:'dictation',t:'Диктант — 10 фраз с make и do',p:'Учебник, стр. 46, упр. 1 · 3 шага подготовки, затем диктант',go:'Выучить фразы и подготовиться →'},
   {id:'present',t:'Present Continuous — письменный конспект',p:'GR4–5, Module 5 · сначала теория и примеры',go:'Разобрать правило →'},
-  {id:'workbook',t:'Рабочая тетрадь — письменные задания',p:'Стр. 29 · упр. 1–3 · 17 вопросов с объяснениями',go:'Выполнить упр. 1–3 →'}
+  {id:'workbook',t:'Рабочая тетрадь — письменные задания',p:'Стр. 29 · упр. 1–3 · 17 вопросов с объяснениями',go:'Выполнить упр. 1–3 →'},
+  {id:'listening',t:'Аудирование — кто что делает?',p:'Рабочая тетрадь, стр. 29 · упр. 4 · оригинальная запись 1:22',go:'Слушать и выполнить →'}
 ];
 /* Для первого чтения письмо уже стоит в связном порядке: B → C → A.
    Никакой перестановки и самостоятельного письменного перевода до чтения. */
@@ -454,6 +461,21 @@ const WB3=[
  {prompt:"They / play / golf / now.",en:"They are playing golf now.",alts:["they're playing golf now"],be:"are",verb:"playing",base:"play",marker:"now"},
  {prompt:"She / talk / on the phone / now.",en:"She is talking on the phone now.",alts:["she's talking on the phone now"],be:"is",verb:"talking",base:"talk",marker:"now"}
 ];
+const LISTEN_ACTIONS=[
+ {id:'A',en:'dusting',ru:'вытирать пыль'},
+ {id:'B',en:'making decorations',ru:'делать украшения'},
+ {id:'C',en:'organising the music',ru:'организовывать музыку'},
+ {id:'D',en:'making the cake',ru:'готовить торт'},
+ {id:'E',en:'hanging up balloons',ru:'развешивать воздушные шары'},
+ {id:'F',en:'cleaning the bathroom',ru:'мыть ванную комнату'}
+];
+const LISTEN_ANSWERS={Harry:'B',John:'E',Phil:'D',Tina:'C'};
+const LISTEN_EVIDENCE={
+ Harry:["Harry is doing that. He’s moving the furniture and making decorations for the sitting room.","Гарри делает это. Он передвигает мебель и делает украшения для гостиной."],
+ John:["John is hanging them up around the house and garden.","Джон развешивает их по дому и в саду."],
+ Phil:["The cake’s almost ready and all I have left to do is make the sandwiches.","Торт почти готов, и мне осталось только сделать сэндвичи."],
+ Tina:["I’m taking care of the music. I’ve just about finished organizing the CDs and the stereo.","Я занимаюсь музыкой. Я почти закончила разбирать диски и музыкальный центр."]
+};
 const PC_EXAMPLES=[
  ["I am doing my homework now.","Я делаю домашнее задание сейчас."],
  ["She is making tea at the moment.","Она заваривает чай в данный момент."],
@@ -465,7 +487,7 @@ function phraseOf(item){return `${item.a} ${item.tail}`;}
 function normAnswer(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?]+$/g,'').replace(/\s+/g,' ').trim();}
 
 const Store={k:'hw-5a',
- all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,pcNotes:false,ru:true,testRu:true,...(d||{})};}catch(e){return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,pcNotes:false,ru:true,testRu:true};}},
+ all(){try{const d=JSON.parse(localStorage.getItem(this.k));return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,listenBest:0,pcNotes:false,ru:true,testRu:true,...(d||{})};}catch(e){return {done:[],read:[],cat:true,speed:'normal',bonusBest:0,checkBest:0,reviewBest:0,dictationBest:0,wbBest:0,listenBest:0,pcNotes:false,ru:true,testRu:true};}},
  set(p){try{localStorage.setItem(this.k,JSON.stringify({...this.all(),...p}));}catch(e){}},
  isDone(id){return this.all().done.includes(id);},
  mark(id,on=true){const d=this.all().done.filter(x=>x!==id);if(on)d.push(id);this.set({done:d});},
@@ -486,7 +508,7 @@ function bubble(mood,text){return cat(mood,text);}
 let VOICE=null,SPK=0;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>v.lang==='en-GB')||vs.find(v=>/^en/.test(v.lang))||null;}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}
-function stopSpeech(){SPK++;try{speechSynthesis.cancel();}catch(e){}}
+function stopSpeech(){SPK++;try{speechSynthesis.cancel();}catch(e){}document.querySelectorAll('audio').forEach(a=>a.pause());}
 function say(text,onend){
  const my=++SPK;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=Store.all().speed==='slow'?.62:Store.all().speed==='fast'?1.05:.82;
  if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;}if(onend){let fired=false;const fin=()=>{if(!fired&&my===SPK){fired=true;onend();}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(5000,text.split(/\s+/).length*950));}
@@ -557,7 +579,15 @@ Object.assign(GL,{
  "tv":["телевизор","ˌtiː ˈviː"],"watch":["смотреть","wɒtʃ"],"watching":["смотрит, смотрят; watch + -ing","ˈwɒtʃɪŋ"],
  "work":["работать","wɜːk"],"working":["работает, работают; work + -ing","ˈwɜːkɪŋ"],"write":["писать","raɪt"],"writing":["пишущий; write + -ing","ˈraɪtɪŋ"],
  "yes":["да","jes"],"it":["он, она, оно — для предметов и животных","ɪt"],
- "e":["немая конечная буква e","iː"],"ie":["буквы ie в конце глагола","ˌaɪ ˈiː"],"y":["буква y","waɪ"],"l":["буква l","el"]
+ "e":["немая конечная буква e","iː"],"ie":["буквы ie в конце глагола","ˌaɪ ˈiː"],"y":["буква y","waɪ"],"l":["буква l","el"],
+ "organising":["организует, организуем; британское написание","ˈɔːɡənaɪzɪŋ"],"organizing":["организует, организуем; американское написание","ˈɔːɡənaɪzɪŋ"],
+ "hanging":["вешает, вешаем","ˈhæŋɪŋ"],"balloons":["воздушные шары","bəˈluːnz"],"cleaning":["убирает, чистит","ˈkliːnɪŋ"],"bathroom":["ванная комната","ˈbɑːθruːm"],
+ "that":["что; тот","ðæt"],"he's":["он есть; он сейчас — he is","hiːz"],"moving":["двигает, передвигает","ˈmuːvɪŋ"],"furniture":["мебель","ˈfɜːnɪtʃə"],
+ "room":["комната","ruːm"],"around":["вокруг","əˈraʊnd"],"them":["их, им","ðem"],"garden":["сад","ˈɡɑːdən"],
+ "cake's":["торт есть; торт сейчас — cake is","keɪks"],"almost":["почти","ˈɔːlməʊst"],"left":["осталось","left"],"i'm":["я есть; я сейчас — I am","aɪm"],
+ "taking":["берёт; taking care — заботится","ˈteɪkɪŋ"],"care":["забота; take care of — заботиться о","keə"],"i've":["я имею; я уже — I have","aɪv"],
+ "just":["только что","dʒʌst"],"finished":["закончил, закончила","ˈfɪnɪʃt"],"cds":["CD-диски","ˌsiː ˈdiːz"],"stereo":["музыкальный центр, стереосистема","ˈsteriəʊ"],
+ "harry":["Гарри — мужское имя","ˈhæri"],"john":["Джон — мужское имя","dʒɒn"],"phil":["Фил — мужское имя","fɪl"],"tina":["Тина — женское имя","ˈtiːnə"]
 });
 function glossOf(t){return GL[t.toLowerCase().replace(/’/g,"'")]||null;}
 function wrapWords(root){
@@ -599,10 +629,11 @@ function homeProgress(id,S,w){
  if(id==='dictation'&&S.dictationBest)return ` · лучший результат ${S.dictationBest} из 10`;
  if(id==='present'&&S.pcNotes)return ' · конспект записан в тетрадь';
  if(id==='workbook'&&S.wbBest)return ` · лучший результат ${S.wbBest} из 17`;
+ if(id==='listening'&&S.listenBest)return ` · лучший результат ${S.listenBest} из 4`;
  return '';
 }
 function openHomeSection(id){
- if(id==='letter')letter();else if(id==='dictation')dictationStart();else if(id==='present')presentTheory('home');else if(id==='workbook')workbookStart();
+ if(id==='letter')letter();else if(id==='dictation')dictationStart();else if(id==='present')presentTheory('home');else if(id==='workbook')workbookStart();else if(id==='listening')listeningStart();
 }
 function home(){
  stopSpeech();homeBtn.style.visibility='hidden';
@@ -610,12 +641,11 @@ function home(){
  const S=Store.all(),nDone=S.done.filter(id=>HW.some(h=>h.id===id)).length;
  scene.innerHTML=`
   <p class="eyebrow">Домашка · Spotlight 6 · 5a</p><h1>Festive time</h1>
-  <p class="sub">Слова и письмо, диктант <b>make / do</b>, конспект <b>Present Continuous</b> и рабочая тетрадь, стр. 29.</p>
+  <p class="sub">Слова и письмо, диктант <b>make / do</b>, конспект <b>Present Continuous</b>, рабочая тетрадь и оригинальное аудирование, стр. 29.</p>
   <ul class="hw">${HW.map(h=>`<li class="${S.done.includes(h.id)?'ok':''}">
    <button class="tick" data-id="${h.id}" aria-pressed="${S.done.includes(h.id)}" aria-label="Отметить: ${h.t}">${S.done.includes(h.id)?'✓':''}</button>
    <div><b>${h.t}</b><small>${h.p}${homeProgress(h.id,S,w)}</small>
    ${h.id==='words'?`<a class="go" href="slova-5a.html">${h.go}</a>`:`<button class="go" data-open="${h.id}">${h.go}</button>`}</div></li>`).join('')}</ul>
-  <div class="listenNote"><b>Стр. 29, упр. 4 — listening.</b><br>Оригинального аудио в материалах нет, поэтому это задание пока выполняем в тетради с записью от учителя.</div>
   <div class="bonus"><h2>Ещё одно маленькое упражнение</h2><p>Упр. 1a на той же странице: выбери make или do для 10 выражений.${S.bonusBest?` Лучший результат: ${S.bonusBest} из 10.`:''}</p>
    <button class="ghostbtn" id="toMakeDo" style="text-align:left;padding-left:0;color:var(--moss)">Make или do? →</button></div>
   ${bubble(nDone===HW.length?'happy':'calm',nDone===HW.length?'Вся домашка готова! Ты потрудилась и всё проверила. Мур-р!':nDone?`Готово пунктов: ${nDone} из ${HW.length}. Продолжаем по маленьким шагам.`:'Выбери один пункт. Сначала объяснение и примеры, потом задания.')}`;
@@ -857,6 +887,36 @@ function presentTheory(returnTo='home',step=0){
  document.getElementById('backHome').onclick=home;enter();
 }
 
+function listeningStart(){
+ stopSpeech();closePop();homeBtn.style.visibility='visible';
+ scene.innerHTML=`<p class="eyebrow">Рабочая тетрадь · стр. 29 · упр. 4</p><h1>Кто что делает?</h1>
+  <p class="sub">Сначала прочитай действия и при необходимости послушай их. Затем включи <b>оригинальную запись учебника</b> и соотнеси каждого человека с одним действием. Два действия лишние.</p>
+  <section class="readcard"><span class="theorytitle">1. Подготовься к аудированию</span>
+   ${LISTEN_ACTIONS.map(x=>`<button class="exl" data-listen-say="${x.en}">🔊 <b>${x.id}</b> — <span class="pc-en">${x.en}</span><span class="ru2">${x.ru}</span></button>`).join('')}</section>
+  <section class="notecard"><h2>2. Послушай оригинальный диалог</h2>
+   <audio class="audioPlayer" id="originalListening" controls preload="metadata" src="workbook-5a-ex4.mp3">Твой браузер не поддерживает аудиоплеер. <a href="workbook-5a-ex4.mp3">Открыть запись</a>.</audio>
+   <p class="smallnote">Запись из архива «Рабочая тетрадь», Unit 5 · 1:22. Можно слушать несколько раз и перематывать. Сначала постарайся понять, кто что делает, не читая текст диалога.</p></section>
+  <form id="listeningForm"><span class="theorytitle">3. Выбери букву действия</span>
+   ${Object.keys(LISTEN_ANSWERS).map(name=>`<label class="matchRow" data-row="${name}"><b>${name}</b><select class="matchSelect" data-person="${name}" required aria-label="Действие: ${name}"><option value="">Выбери букву</option>${LISTEN_ACTIONS.map(x=>`<option value="${x.id}">${x.id}</option>`).join('')}</select></label>`).join('')}
+   <button class="next" id="checkListening" type="submit">Проверить ответы</button></form>
+  <div class="feedback" id="fb"></div><div id="nextBox"></div><button class="ghostbtn" id="backHome">← К домашке</button>`;
+ const player=document.getElementById('originalListening');player.addEventListener('play',()=>{try{speechSynthesis.cancel();}catch(e){}});
+ scene.querySelectorAll('[data-listen-say]').forEach(b=>b.onclick=()=>{player.pause();say(b.dataset.listenSay);});
+ document.getElementById('backHome').onclick=home;
+ document.getElementById('listeningForm').onsubmit=e=>{
+  e.preventDefault();let score=0;
+  scene.querySelectorAll('[data-person]').forEach(select=>{const name=select.dataset.person,ok=select.value===LISTEN_ANSWERS[name];if(ok)score++;select.disabled=true;const row=select.closest('.matchRow');row.classList.add(ok?'ok':'bad');row.title=(ok?'Верно: ':'Правильный ответ: ')+LISTEN_ANSWERS[name];});
+  Store.set({listenBest:Math.max(Store.all().listenBest||0,score)});if(score===4){Store.mark('listening');purr();}
+  document.getElementById('checkListening').disabled=true;
+  document.getElementById('fb').innerHTML=`<h2>${score} из 4</h2><p><b>${score===4?'Все верно! Ты поняла диалог.':'Посмотри правильные ответы и найди эти слова в записи.'}</b> Harry — B, John — E, Phil — D, Tina — C.</p>
+   <div class="evidence"><b>Что помогает проверить ответ</b>${Object.entries(LISTEN_EVIDENCE).map(([name,[en,ru]])=>`<div class="listenEvidence"><b>${name}</b><p><span class="pc-en">${en}</span></p><p class="ru2">${ru}</p></div>`).join('')}</div>
+   <button class="speak" id="replayOriginal" type="button">↻ Слушать оригинальную запись ещё раз</button>`;
+  document.getElementById('replayOriginal').onclick=()=>{stopSpeech();player.currentTime=0;player.play().catch(()=>{});};
+  const again=document.createElement('button');again.className='next';again.textContent='Попробовать ещё раз';again.onclick=listeningStart;document.getElementById('nextBox').appendChild(again);wrapWords(scene);player.currentTime=0;player.play().catch(()=>{});
+ };
+ wrapWords(scene);enter();
+}
+
 let DI=0,DSCORE=0,DITEMS=MAKEDO,DERR=[];
 let DLI=0,DLSCORE=0,DLITEMS=MAKEDO,DLERR=[];
 let DSI=0,DSSCORE=0,DSITEMS=MAKEDO,DSERR=[];
@@ -1058,7 +1118,7 @@ const cb=document.getElementById('catBtn');
 function paintCat(){cb.innerHTML=mashkaSVG('head','calm');cb.classList.toggle('off',!Store.catOn());}
 cb.onclick=()=>{Store.set({cat:!Store.catOn()});paintCat();home();};
 paintCat();
-(function start(){const h=(location.hash||'').slice(1);if(h==='letter'||h==='translate')letter();else if(h==='review')reviewStart();else if(h==='test')checkStart();else if(h==='makedo')makeDoStart();else if(h==='dictation')dictationStart();else if(h==='present')presentTheory();else if(h==='workbook')workbookStart();else home();})();
+(function start(){const h=(location.hash||'').slice(1);if(h==='letter'||h==='translate')letter();else if(h==='review')reviewStart();else if(h==='test')checkStart();else if(h==='makedo')makeDoStart();else if(h==='dictation')dictationStart();else if(h==='present')presentTheory();else if(h==='workbook')workbookStart();else if(h==='listening')listeningStart();else home();})();
 
 </script>
 </body>
