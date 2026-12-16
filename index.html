@@ -145,6 +145,8 @@ button:active,.lesson:active{transform:scale(.98)}
   <div class="list" id="words"></div>
   <h2>Тексты</h2>
   <div class="list" id="texts"></div>
+  <h2>Контрольные</h2>
+  <div class="list" id="tests"></div>
   <h2>Правила</h2>
   <div class="list" id="rules"></div>
 
@@ -258,7 +260,8 @@ function purr() {
 
 /* уроки: file — страница урока, key — где урок хранит прогресс, total — слов или кусочков */
 const LESSONS=[
- {type:'text',file:'l/5a-festive-time.html',tag:'5a',title:'Домашка 5a: Festive time',sub:'Письмо · диктант · Present Continuous · р. т. стр. 29',key:'hw-5a',total:5,isNew:true},
+ {type:'test',file:'l/test-5a.html',tag:'5A',title:'Контрольная: Festive time',sub:'Testbook · все 50 заданий · слова · грамматика · чтение · аудио',key:'test-5a-prep',total:80,isNew:true},
+ {type:'text',file:'l/5a-festive-time.html',tag:'5a',title:'Домашка 5a: Festive time',sub:'Письмо · диктант · Present Continuous · р. т. стр. 29',key:'hw-5a',total:6,isNew:true},
  {type:'words',file:'l/slova-5a.html',tag:'5a',title:'Festive time',sub:'Модуль 5 · праздники и приготовления · WL5–6',key:'sp6-5a',total:20,all:20,isNew:true},
  {type:'text',file:'l/4-dialog-b.html',tag:'42',title:'Диалог B: наизусть',sub:'Стр. 42 · English in Use 4 · Марк простыл',key:'hw-4eiu-b',total:3,isNew:true},
  {type:'words',file:'l/slova-4b.html',tag:'4b',title:'How about…?',sub:'Модуль 4 · слова из рамочек, стр. 38',key:'sp6-4b',total:24,all:38,isNew:true},
@@ -289,6 +292,9 @@ function render(){
   const make=l=>{
     if(l.type==='dict'){ let n=0; try{ n=(JSON.parse(localStorage.getItem('my-dict')||'[]')).length; }catch(e){}
       return `<button class="lesson text own" data-file="${l.file}" data-title="${l.title}"><span class="tag">${l.tag}</span><span><span class="l-title">${l.title}</span><span class="l-sub">${n?`Слов: ${n} · проверь себя`:l.sub}</span></span><span class="l-go" aria-hidden="true">›</span></button>`; }
+    if(l.type==='test'){ let d={best:{},exam:{}}; try{ d={...d,...(JSON.parse(localStorage.getItem(l.key)||'{}'))}; }catch(e){}
+      const score=Object.values(d.exam||{}).reduce((n,x)=>n+(x&&x.score||0),0),done=Object.keys(d.exam||{}).length;
+      return `<button class="lesson rule" data-file="${l.file}" data-title="${l.title}"><span class="tag">${l.tag}</span><span><span class="l-title">${l.title}${l.isNew&&!done?'<span class="new">новое</span>':''}</span><span class="l-sub">${done?`Пробная: ${score} из 80 · разделов ${done} из 9`:l.sub}</span>${done?`<span class="bar"><i style="width:${score/80*100}%"></i></span>`:''}</span><span class="l-go" aria-hidden="true">›</span></button>`; }
     if(l.type==='rules'){ let d={}; try{ d=JSON.parse(localStorage.getItem('rules')||'{}')||{}; }catch(e){}
       const n=Object.values(d).filter(r=>r&&r.best!=null).length, pct=Math.round(Math.min(n,l.total)/l.total*100);
       return `<button class="lesson rule" data-file="${l.file}" data-title="${l.title}"><span class="tag">${l.tag}</span><span><span class="l-title">${l.title}${l.isNew&&!n?'<span class="new">новое</span>':''}</span><span class="l-sub">${n?`Пройдено ${n} из ${l.total} · по модулям, как в учебнике`:l.sub}</span>${n?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</span><span class="l-go" aria-hidden="true">›</span></button>`; }
@@ -306,6 +312,7 @@ function render(){
   };
   document.getElementById('words').innerHTML=LESSONS.filter(l=>l.type==='words'||l.type==='dict').map(make).join('');
   document.getElementById('texts').innerHTML=LESSONS.filter(l=>l.type==='text'||l.type==='own').map(make).join('');
+  document.getElementById('tests').innerHTML=LESSONS.filter(l=>l.type==='test').map(make).join('');
   document.getElementById('rules').innerHTML=LESSONS.filter(l=>l.type==='rules').map(make).join('');
   document.querySelectorAll('.lesson').forEach(b=>b.onclick=()=>openLesson(b.dataset.file,b.dataset.title));
 }
